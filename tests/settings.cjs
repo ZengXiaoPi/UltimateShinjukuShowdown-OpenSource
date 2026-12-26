@@ -1,5 +1,6 @@
-const {run,assert}=require('./browser.cjs');
+const {run,assert,fs}=require('./browser.cjs');
 run(async({page,ev,boot})=>{
+  if(process.env.SCREENSHOTS)fs.mkdirSync(process.env.SCREENSHOTS,{recursive:true});
   const open=async()=>{
     await ev("openKeys()");
     await page.locator('#ksNav [data-tab="display"]').click();
@@ -17,7 +18,8 @@ run(async({page,ev,boot})=>{
   }
   await open();
   await select('webgl');
-  await page.screenshot({path:'/tmp/settings.png'});
+  await page.waitForTimeout(250);
+  if(process.env.SCREENSHOTS) await page.screenshot({path:process.env.SCREENSHOTS+'/settings.png'});
   await boot();
   assert.ok(await ev("settings.backend==='webgl' && !!renderer.device"));
   await ev("titleTrain();startGame();setPaused(true)");
@@ -32,8 +34,10 @@ run(async({page,ev,boot})=>{
   assert.ok(await ev("renderer.output.hidden && paused"));
   await page.setViewportSize({width:844,height:390});
   await select('auto');
-  await page.screenshot({path:'/tmp/settings-small.png'});
-  await select('canvas');
+  await page.waitForTimeout(250);
+  if(process.env.SCREENSHOTS) await page.screenshot({path:process.env.SCREENSHOTS+'/settings-small.png'});
+  await ev('resetKeys()');
+  assert.equal(await ev('renderer.mode'), 'canvas');
   await boot();
   assert.ok(await ev("settings.backend==='canvas' && !renderer.device"));
   console.log('backend buttons OK');

@@ -6806,6 +6806,7 @@ function drawMahoReference(c,ch,p){
   function cuff(x,w,angle,lift){
     const drop=((p.mahoGround?p.bob||0:0)+(lift||0))/(s*t.leg/24);
     const brace=(p.mahoGround?p.lunge||0:0)/(s*t.chest/30*(1306-seam));
+    if (c.device) return GameRender.SkeletonRenderer.cuff(c,img,x,seam-4,w,1316-seam,brace-1.55*(angle||0),drop);
     c.save();c.translate(0,seam);c.transform(1,0,brace-1.55*(angle||0),1-drop/(1306-seam),0,0);c.translate(0,-seam);
     crop(x,seam-4,w,1316-seam);c.restore();
   }
@@ -10986,6 +10987,10 @@ function resetKeys() {
   if (typeof syncEmoteKeyBadges === 'function') syncEmoteKeyBadges();
   // 「全部恢复默认」：音量与玩法开关一起回到出厂值
   settings = Object.assign({}, SET_DEF);
+  Q_RT.eff=null;
+  Q_AUTO.level=0;
+  configureRenderer();
+  refreshQualityView();
   saveSettings();
   syncSettingsUI();
   applySettings();
@@ -12476,7 +12481,7 @@ function startReplay() {
   bgmSrcExt = bgmPickExt(bgmSongIdx); bgmMount();
   const sp = document.getElementById('sharePanel'); if (sp) sp.style.display = 'none';
   const ep = document.getElementById('end'); if (ep) ep.style.display = 'none';
-  fitCanvas(); render(); fitTouchScale(); applyCharLabels(); battleRepaintKick();
+  fitCanvas(); render(); fitTouchScale(); applyCharLabels(); resetBattleClockAfterPaint();
   replayBarShow(true); replayBarSync();
   if (!replayClean) announce(monthReturn?'月 榜 回 放':'对 局 回 放', monthReturn?'退出返回排行榜':LAST_REC.capped ? '录像不完整（超过 10 分钟），只放到这里' : '正在重演上一局　·　Esc 退出', '#c8b8ff', 170);
 }
@@ -28360,6 +28365,18 @@ function update() {
     if (train() && !trainLive()) {
       DUMMY.pose=RIG.blend(DUMMY.pose||RIG.blank(),RIG.idleOf('megumi',frame*.016),.24);
     }
+    for (const h of mahitoHumans) {
+      const target=h.fall ? RIG.idleOf('custom',frame*.02)
+        : (h.speed||0)>.05 ? RIG.walkOf('custom',h.walkT) : RIG.idleOf('custom',frame*.012);
+      h._rig=RIG.blend(h._rig||RIG.blank(),target,.2);
+    }
+    for (const k of mahitoCharas) {
+      if (!k._def) k._def=Object.assign({},RIG.CHARS.custom,{skin:k.color,skinDark:mhTint(k.color,.72)});
+      k._rig=RIG.blend(k._rig||RIG.blank(),RIG.walkOf(k._def,k.walkT),.2);
+    }
+    for (const k of mahitoKikons) {
+      if (k && k.alive) k._rig=RIG.blend(k._rig||RIG.blank(),RIG.walkOf('kikon',k.walkT),.3);
+    }
     if (window.BGS && BGS.night) BGS.night.tick();
   } finally { RNG_S=seed; }
 }
@@ -36030,8 +36047,7 @@ function drawDummy() {
   // 待机姿势：与选人界面同一套呼吸动画，平滑插值避免跳帧
   const key = 'megumi';
   const gs = (RIG.CHARS[key] && RIG.CHARS[key].gameScale) || RIG_SCALE;
-  const tgt = RIG.idleOf(key, frame * 0.016);
-  const pose = {...(DUMMY.pose || tgt)};
+  const pose = {...(DUMMY.pose || RIG.idleOf(key,frame*.016))};
   pose.noShadow = true;
   // 先画进离屏画布，再用 source-atop 只在人物像素上刷一层淡红（同乱斗敌方处理）
   const s = (cv.width / W) || SCALE || 1;
@@ -36529,7 +36545,13 @@ function voidBake(name, cx, cy, paint) {
   return bg;
 }
 function voidBlit(img) {
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img,0,0,ctx.device?ctx.device.target.key==="world"?cv.width:ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.key==="world"?cv.height:ctx.device.target.h:ctx.canvas.height); ctx.restore();
+  const target=ctx.device ? ctx.device.target : null;
+  const width=target ? (target.key==='world'?cv.width:target.w) : ctx.canvas.width;
+  const height=target ? (target.key==='world'?cv.height:target.h) : ctx.canvas.height;
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.drawImage(img,0,0,width,height);
+  ctx.restore();
 }
 // 虚空内部的绘制。fg=true 只画最靠近镜头的一层（画在 UI 之上做前景视差）
 /* ================= 无量空处 · 环状核心 =================
@@ -36774,7 +36796,7 @@ function voidPuffTex() {
 // —— 一访问就是 ReferenceError。同理所有烘焙都塞进 setTimeout，绝不在调用栈里同步摸 let。
 var VOID_WARMED = '';
 function warmVoidTextures() {
-  if (typeof state === 'undefined' || state !== 'play' || !gojo || gojo.key!=='gojo') return;
+  if (state !== 'play' || !gojo || gojo.key!=='gojo') return;
   const key = cv.width + 'x' + cv.height;
   if (VOID_WARMED === key) return;
   VOID_WARMED = key;
@@ -37293,8 +37315,7 @@ function shrineBake(name, paint) {
 function shrineBlit(img, a) {
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, a));
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(img,0,0,ctx.device?ctx.device.target.key==="world"?cv.width:ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.key==="world"?cv.height:ctx.device.target.h:ctx.canvas.height);
+  voidBlit(img);
   ctx.restore();
 }
 // 神龛本体：原点在水面线的正中，向上为负 y。pal 决定红（水上）/ 青（倒影）两套配色
@@ -38757,21 +38778,10 @@ function yutaBake() {
 }
 
 // 领域覆盖：从乙骨脚下向四周铺开；收束时缩回他身上
-let YUTA_DOM_CV = null, YUTA_DOM_CTX = null;
 const YUTA_DOM_IN = 84;      // 展开 1.4 秒
 const YUTA_DOM_OUT = 100;    // 收束 1.67 秒
 
-function yutaDomLayer() {
-  if (!YUTA_DOM_CV || YUTA_DOM_CV.width !== cv.width || YUTA_DOM_CV.height !== cv.height) {
-    YUTA_DOM_CV = document.createElement('canvas');
-    YUTA_DOM_CV.width = cv.width; YUTA_DOM_CV.height = cv.height;
-    YUTA_DOM_CTX = YUTA_DOM_CV.getContext('2d');
-  }
-  return YUTA_DOM_CTX;
-}
-
-// 通用：任何领域都从一个点展开 / 收束回施术者身上
-// paint(c) 负责把整个领域画进传入的 2D 上下文
+// 展开或收束时只画一次底图，径向遮罩随技能时钟变化。
 function domainReveal(d, cx, cy, paint) {
   const pIn = clamp(d.t / YUTA_DOM_IN, 0, 1);
   const pOut = clamp((d.dur - d.t) / (d.out || YUTA_DOM_OUT), 0, 1);
@@ -38789,7 +38799,7 @@ function domainReveal(d, cx, cy, paint) {
 
   // 圆已经盖住整个可见区域：羽化没有意义，画一遍就够。
   // （否则 R 很大时会变成「叠 10 个全屏」，实测 t=83 那一帧要 100ms）
-  if (R >= diag) { paint(); return; }
+  if (R*.62 >= diag) { paint(); return; }
 
   const width = Math.min(domainWidth(), FX_LOW ? 640 : W);
   if (ctx.device) {
@@ -44082,12 +44092,14 @@ function drawClashScene(c) {
   const winnerIndex = c.result > 0 ? 0 : 1;
   const sceneSize = Math.min(domainWidth(), low ? 576 : 800);
   const savedSeed = RNG_S;
+  const mainDevice=ctx.device;
   const fresh = clashSceneSource !== c || clashSceneSize !== sceneSize ||
     clashSceneLayers.some(t=>!t || t.dead || t.device!==ctx.device);
   try {
     for (let i = 0; i < 2; i++) {
       if (finish === 1 && i !== winnerIndex) continue;
       const sceneTick = low && c.resolved ? -2 : Math.floor((age + i * interval / 2) / interval);
+      if (mainDevice && !fresh) clashSceneLayers[i].used=mainDevice.frame;
       if (!fresh && clashSceneTicks[i] === sceneTick) continue;
       const width=sceneSize,height=Math.round(width*H/W),main=ctx;
       const draw=b=>{
@@ -44960,9 +44972,10 @@ function netRecoverStep(p, now, f, buf) {
 }
 function loopBody(now) {
   if (document.hidden) return;
-  if (state!=='play' && state!=='win' && state!=='lose') {
+  if (state==='start') {
     const panel=document.getElementById('renderMetrics');
     if (!panel.hidden) panel.hidden=true;
+    if (!renderer.output.hidden) renderer.output.hidden=true;
   }
   syncTodoDuelMusic();
   syncPurpleVoice();
@@ -45196,7 +45209,7 @@ function quickRestart(e) {
     restart(true);                       // 剧情：静默重开，播报换成下面这句
     announce('重开本局', '「从头再来。」', curChar().color, 120);
   }
-  battleRepaintKick();
+  resetBattleClockAfterPaint();
 }
 // 同上：这一下既不是连点、也不算按住（否则在领域对抗里点重开会同时喂一次对抗）
 (function bindRestartBtnTap() {
@@ -45314,14 +45327,8 @@ function pauseToSelect() {
 }
 function backToSelect() { pauseToSelect(); }
 
-// ---- 进战斗时的「旧画面残留」修复 ----
-// 症状（部分安卓机 / WebView / 各家内置浏览器）：点「开战」后能听到战斗 BGM、逻辑也在跑，
-// 但屏幕上还停在选人界面，随便按一下返回键或动一下窗口才恢复。
-// 原因：display:none 隐藏选人面板与「进全屏」的视口变化发生在同一两帧里，
-// 合成器没丢掉旧图层（旧画面被当成一张纹理贴在屏幕上）。
-// 处理：进战斗后立刻同步重画一帧，并在全屏动画结束的几个时间点补画 + 踢一下合成层。
-function battleRepaintKick() {
-  // The initial frame precedes fullscreen. Resize events already call fitCanvas.
+// 进入战斗后只重置时钟。尺寸变化和全屏事件会触发补画。
+function resetBattleClockAfterPaint() {
   last = performance.now();
   acc = 0;
 }
@@ -45361,7 +45368,7 @@ function startGame() {
   applyCharLabels();
   announce('新宿决战 · 开幕', matchDisplayName(charKey, 'A') + ' —— ' + DIFF.name + ' 难度', curChar().color, 180);
   if (musicFresh) bgmAnnounce();          // 放在 resetGame 之后，公告才不会被清掉
-  battleRepaintKick();                    // 手机上进全屏容易留旧画面，这里补几帧
+  resetBattleClockAfterPaint();
   warmVoidTextures();                 // 无量空处的贴图提前烘掉，别等第一次放领域才付这笔钱
 }
 // 训练场入口：复用选人界面选好的角色，进入后木桩不还手、不掉血
@@ -45418,7 +45425,7 @@ function startTrainMatch() {
   bgmStartBattle(true);
   if(activityTrial)announce('训练场试玩 · '+(activityTrial.skin?activityTrial.skin.name:CHARS[charKey].name),'暂停退出可返回活动中心','#9eeaff',160);
   else announce('训练场', '左侧可切换训练敌人：木桩 / 宿傩 / 暴君甚尔', '#8affc0', 200);
-  battleRepaintKick();
+  resetBattleClockAfterPaint();
 }
 // 离开训练场：难度还原成进来之前的那个（训练场只做试验，不改主线设置）
 function trainRestoreDiff() {
@@ -45744,6 +45751,7 @@ function battleScore(win) {
 function resetGame() {
   Q_AUTO.level=0;
   Q_AUTO.reset();
+  DUMMY.pose=null;
   Q_RT.eff=null;
   nextPaint=0;
   warmModels(brawl() ? [charKey].concat(BRAWL.myTeam||[],BRAWL.foeTeam||[]) : [charKey]);
@@ -46251,7 +46259,7 @@ function restart(quiet) {
   bgmStartBattle(false);
   if (REC.on) Object.assign(REC.cfg, { bgm: bgmSongIdx, bgmCaptured: true });
   if (!quiet) announce('再战新宿', '「会赢的。」', curChar().color, 150);
-  battleRepaintKick();
+  resetBattleClockAfterPaint();
 }
 
 // ---------- 全屏 ----------
@@ -49742,7 +49750,7 @@ function startHuaiyuDuel(cfg) {
   // 没被剧情接管时才退回乱斗的随机曲
   if (hyBgmKey) hyBgmApply(hyBgmKey, true);
   else if (typeof bgmStartBrawl === 'function') bgmStartBrawl();
-  battleRepaintKick();                  // 怀玉篇开战同样是「收起旧界面 + 切场景」，补几帧免得平板上留旧画面
+  resetBattleClockAfterPaint();
 }
 window.startHuaiyuDuel = startHuaiyuDuel;   // 供怀玉篇剧情调用
 // 供涩谷事变肉鸽安全访问真实战斗上下文与无缝换敌（不向联机/主线暴露全局副作用）
@@ -55777,10 +55785,7 @@ function drawMahitoHuman(h) {
     ctx.fill();
     ctx.restore();
   }
-  const tgt = h.fall
-    ? RIG.idleOf(key, frame * 0.02)               // 下落中不迈步，保持悬挂姿势
-    : ((h.speed || 0) > 0.05 ? RIG.walkOf(key, h.walkT) : RIG.idleOf(key, frame * 0.012));
-  const pose = RIG.blend(h._rig || (h._rig = RIG.blank()), tgt, 0.2);
+  const pose = {...(h._rig || RIG.idleOf(key,frame*.02))};
   // 自己掉的人类：正常画
   if ((h.owner || A) === A) {
     ctx.save();
@@ -55834,20 +55839,15 @@ function drawMahitoHuman(h) {
 }
 // Q 召唤的改造人：人类素体同款骨架，只换肤色（青 / 蓝 / 红）
 function drawMahitoChara(k) {
-  if (!k._def) {
-    k._def = Object.assign({}, RIG.CHARS['custom'], {
-      skin: k.color, skinDark: mhTint(k.color, 0.72)
-    });
-  }
-  const gs = k._def.gameScale || RIG_SCALE;
-  const tgt = RIG.walkOf(k._def, k.walkT);
-  const pose = RIG.blend(k._rig || (k._rig = RIG.blank()), tgt, 0.2);
+  const model=k._def || Object.assign({},RIG.CHARS.custom,{skin:k.color,skinDark:mhTint(k.color,.72)});
+  const gs = model.gameScale || RIG_SCALE;
+  const pose = {...(k._rig || RIG.walkOf(model,k.walkT))};
   const fade = Math.min(1, k.t / 10, Math.max(0, k.life / 24));
   ctx.save();
   ctx.globalAlpha = Math.max(0, fade);
   ctx.translate(k.x, k.y);
   ctx.scale(k.facing * gs, gs);
-  RIG.draw(ctx, k._def, null, pose);
+  RIG.draw(ctx, model, null, pose);
   ctx.restore();
   // 脚下一圈同色魂光
   ctx.save();
@@ -55866,7 +55866,7 @@ function drawMahitoKikon(k) {
   // 登场 / 消散的淡入淡出
   const fade = Math.min(1, k.t / 12, Math.max(0, k.life / 20));
   // 冲刺姿势：放慢循环的走路帧 + 身体前倾
-  const pose = RIG.blend(k._rig || (k._rig = RIG.blank()), RIG.walkOf(key, k.walkT), 0.3);
+  const pose = {...(k._rig || RIG.walkOf(key,k.walkT))};
   ctx.save();
   ctx.globalAlpha = Math.max(0, fade);
   ctx.translate(k.x, k.y);
