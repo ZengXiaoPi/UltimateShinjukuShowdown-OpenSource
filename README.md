@@ -41,7 +41,7 @@ python3 serve.py --port 8080 --open
 - **GPU** 使用实验性 WebGL 2。设置面板会提示软件模拟或回退状态。部分浏览器限制直接从本地文件加载 WebGL 纹理，可使用上面的本地服务器。
 - **自动** 在可用时选用 WebGL 2，检测到软件模拟、初始化失败或持续低帧时回退到 Canvas 2D。
 
-帧率可选 30 或 60，战斗逻辑保持每秒 60 步的固定步长。详见[渲染验证记录](_meta/render-report.md)。
+画面上限可选 30、60 或 120 FPS，默认 60 FPS。战斗按 60 Hz 固定步长推进。120 FPS 模式在相邻逻辑帧间插值，实际帧率取决于屏幕刷新率和设备性能。详见[游戏模块与帧循环](game/README.md)及[渲染验证记录](_meta/render-report.md)。
 
 ## 默认解锁
 
@@ -88,6 +88,7 @@ python3 serve.py --port 8080 --open
 |---|---|
 | [index.html](index.html) | 离线游戏主入口 |
 | `boot-loader.js`、`game.js`、`huaiyu-story.js` … | 游戏脚本 |
+| [game/](game/README.md) | 战斗、技能、模式、场景与界面模块 |
 | [offline-bridge.js](offline-bridge.js) | 离线兼容层、本地全权限对象、已移除联机模块的无网络占位实现 |
 | [offline-emotes.js](offline-emotes.js) | 从原联机模块中拆分出的纯本地表情系统 |
 | `bg/` | 标题图、篇章图、剧情 CG |
@@ -104,10 +105,10 @@ python3 serve.py --port 8080 --open
 
 | 范围 | 文件数 | 大小 | 说明 |
 |---|---:|---:|---|
-| 游戏静态资源 | 208 | 84.28 MB | JS 24 个、图片 141 个、音频 43 个 |
+| 游戏静态资源 | 302 | 84.29 MB | JS 118 个、图片 141 个、音频 43 个 |
 | 离线适配模块 | 2 | 0.07 MB | [offline-bridge.js](offline-bridge.js)、[offline-emotes.js](offline-emotes.js) |
-| 游戏入口 | 1 | 0.29 MB | [index.html](index.html) |
-| **合计** | **211** | **84.64 MB** | 211 个资源文件 |
+| 游戏入口 | 1 | 0.30 MB | [index.html](index.html) |
+| **合计** | **305** | **84.66 MB** | 305 个资源文件 |
 
 ## 验证
 
@@ -127,8 +128,8 @@ sha256sum -c _meta/SHA256SUMS
 
 - [index.html](index.html) 和 [serve.py](serve.py) 都发送内容安全策略：`default-src 'self'`、`connect-src 'self'`，并禁止 iframe、插件、表单提交与外部脚本。
 - 运行时代码中已没有外部 URL；所有在线模块与 B 站 SDK 均已删除，页面内没有指向外站的链接。
-- 唯一的请求 API 是 [game.js](game.js) 里对本机 `sfx/` 的 XHR 预取；`file://` 模式下会跳过它并使用本地 Audio 回退。
-- 角色/皮肤门槛在 [game.js](game.js) 中直接返回可用；称号门槛在 [fx/finale.js](fx/finale.js) 中全部放开；怀玉篇轮盘特权在 [huaiyu-story.js](huaiyu-story.js) 中直接使用完整特权。
+- 唯一的请求 API 是 [audio.js](game/core/audio.js) 里对本机 `sfx/` 的 XHR 预取；`file://` 模式下会跳过它并使用本地 Audio 回退。
+- 角色/皮肤门槛在 [selection.js](game/ui/selection.js) 中直接返回可用；称号门槛在 [fx/finale.js](fx/finale.js) 中全部放开；怀玉篇轮盘特权在 [huaiyu-story.js](huaiyu-story.js) 中直接使用完整特权。
 - 未启用的涩谷章节脚本仍作为本地文件保留，页面当前不加载它们。
 
 ## 来源与版权

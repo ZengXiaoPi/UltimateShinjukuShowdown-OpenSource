@@ -17,11 +17,12 @@ run(async({page,ev,boot})=>{
     if (mode==='auto' && info[3]) assert.ok(!info[2]);
   }
   await open();
+  await page.locator('[data-render=fps]').selectOption('120');
   await select('webgl');
   await page.waitForTimeout(250);
   if(process.env.SCREENSHOTS) await page.screenshot({path:process.env.SCREENSHOTS+'/settings.png'});
   await boot();
-  assert.ok(await ev("settings.backend==='webgl' && !!renderer.device"));
+  assert.ok(await ev("settings.backend==='webgl' && settings.fps==='120' && !!renderer.device"));
   await ev("titleTrain();startGame();setPaused(true)");
   await open();
   await select('auto');
