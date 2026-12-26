@@ -2852,21 +2852,6 @@ var __HY_CSS = `
     root.appendChild(stage);
     document.body.appendChild(root);
 
-    // 立绘预载
-    for (var k in CAST) { var im = new Image(); im.src = CAST[k].img; }
-    // 实景底图预载（不然切场景会白闪一下）
-    ['bg/gaozhuan-jiejie.jpg', 'bg/panxing-changlang.jpg', 'bg/hongxinggong.jpg', 'bg/panxingjiao.jpg',
-      'bg/huaiyu-buzhe.jpg', 'bg/zuiqiang-zhi-si.jpg', 'bg/huaiyu-yuzhe.jpg',
-      'bg/baojun-de-shengli.jpg'].forEach(function (p) {
-      var b = new Image(); b.src = p;
-    });
-    // 剧情 CG 预载（HY01/HY02/HY05 是 2~3MB 大图，等说到那句才去取会白一下）
-    ['bg/HY01.jpg', 'bg/HY02.jpg', 'bg/HY03.jpg', 'bg/HY04.jpg', 'bg/HY05.jpg',
-      'bg/HY06.jpg',       'bg/HY07.jpg', 'bg/HY08.jpg', 'bg/HY09.jpg', 'bg/HY10.jpg',
-      'bg/HY11.jpg', 'bg/HY12.jpg', 'bg/HY13.jpg', 'bg/HY14.jpg', 'bg/HY15.jpg'].forEach(function (p) {
-      var c = new Image(); c.src = p;
-    });
-
     // 键盘
     global.addEventListener('keydown', onKey, true);
 
@@ -2952,9 +2937,21 @@ var __HY_CSS = `
     }
   }
 
+  function preheat(n) {
+    if (!n) return;
+    var urls = [n.bg];
+    (n.lines || []).forEach(function(line) {
+      urls.push(line.cg, line.bg, CAST[line.who] && CAST[line.who].img);
+    });
+    [n.mate,n.foe,n.portrait].forEach(function(k){ if(CAST[k]) urls.push(CAST[k].img); });
+    new Set(urls).forEach(function(url) { if (url) new Image().src=url; });
+  }
   function go(id) {
     stopMapLoop();
     node = NODES[id];
+    preheat(node);
+    var current = node;
+    setTimeout(function(){ if (node && node===current) preheat(NODES[node.next]); }, 300);
     if (!node) { close(); return; }
     // 只要不在真正的战斗里，主游戏世界就整场停表（轮盘 / 对白 / 战斗卡 / 结局都不许后台继续打）
     if (typeof global.setHyWorldPause === 'function') global.setHyWorldPause(true);
@@ -3917,21 +3914,21 @@ var __HY_CSS = `
 
 
 
+  var previewMap;
   function drawMap(id) {
     var HM = global.HuaiyuMaps;
     if (!HM || !mapCtx) return false;
     var base = null;
     for (var i = 0; i < HM.MAPS.length; i++) if (HM.MAPS[i].id === id) { base = HM.MAPS[i]; break; }
     if (!base) return false;
-    var map = {};
-    for (var k in base) map[k] = base[k];
-    map.platforms = [];                       // 去掉所有平台
+    if (!previewMap || previewMap.id!==base.id) previewMap=Object.assign({},base,{platforms:[]});
+    var map=previewMap;
     var s = SW / HM.HY.W;                     // 1440 → 960
     mapCtx.setTransform(1, 0, 0, 1, 0, 0);
     mapCtx.clearRect(0, 0, SW, SH);
     mapCtx.save();
     mapCtx.scale(s, s);
-    HM.drawScene(mapCtx, map, { x: 0, y: 0 }, mapT, { w: HM.HY.W, h: HM.HY.H });
+    HM.drawScene(mapCtx, map, { x: 0, y: 0 }, mapT, { w: HM.HY.W, h: HM.HY.H, cacheStatic:true });
     mapCtx.restore();
     mapCv.classList.add('on');
     return true;
@@ -3941,7 +3938,8 @@ var __HY_CSS = `
     stopMapLoop();
     var last = performance.now();
     function tick(now) {
-      var dt = Math.min(64, now - last) / 1000;
+      if (document.hidden || now-last<49) { mapRAF=requestAnimationFrame(tick); return; }
+      var dt = Math.min(100, now - last) / 1000;
       last = now;
       mapT += dt;
       drawMap(node && node.map);

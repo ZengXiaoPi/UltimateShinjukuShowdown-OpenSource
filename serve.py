@@ -22,12 +22,12 @@ CSP = (
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    """关闭缓存，避免浏览器继续使用旧的本地资源。"""
+    """入口重新验证，静态素材允许条件请求。"""
 
     def end_headers(self) -> None:
         self.send_header("Content-Security-Policy", CSP)
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "private, no-cache")
         super().end_headers()
 
 

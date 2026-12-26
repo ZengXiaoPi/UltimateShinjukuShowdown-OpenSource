@@ -6,22 +6,25 @@ const RIKA_MODEL = (() => {
   const image=id=>document.getElementById(id);
   const loaded=i=>i&&i.complete&&i.naturalWidth===1199&&i.naturalHeight===1312;
   const ready=()=>typeof Path2D!=='undefined'&&loaded(image('rika-closed'))&&loaded(image('rika-open'));
-  function layers(src){
-    if(cuts&&cuts.src===src)return cuts;
+  function layers(src,scale){
+    if(cuts&&cuts.src===src && cuts.scale===scale)return cuts;
     const paths=[
       'M352 838L515 819L555 833L600 870L647 834L688 819L853 838L858 1312H344Z',
       'M410 499L465 530L451 569L401 613L403 657L354 762L344 896L344 1312H0V493L299 568Z',
       'M788 499L733 530L747 569L797 613L795 657L844 762L854 896L854 1312H1199V493L899 568Z'
     ].map(d=>new Path2D(d));
-    function layer(include,excludes){
-      const canvas=document.createElement('canvas');canvas.width=1199;canvas.height=1312;
+    function layer(include,excludes,x,y,w,h){
+      const canvas=document.createElement('canvas');canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
       const c=canvas.getContext('2d');
+      c.scale(canvas.width/w,canvas.height/h);c.translate(-x,-y);
       if(include)c.clip(include);
       c.drawImage(src,0,0);c.globalCompositeOperation='destination-out';
       for(const p of excludes)c.fill(p);
-      return canvas;
+      return [canvas,x,y,w,h];
     }
-    return cuts={src,tail:layer(paths[0],[]),left:layer(paths[1],[paths[0]]),right:layer(paths[2],[paths[0]]),body:layer(null,paths),
+    return cuts={src,scale,tail:layer(paths[0],[],342,817,518,495),
+      left:layer(paths[1],[paths[0]],0,491,467,821),
+      right:layer(paths[2],[paths[0]],731,491,468,821),body:layer(null,paths,0,0,1199,898),
       jaw:new Path2D('M507 542L537 567L600 579L662 562L695 542L655 663L638 727L616 765H586L559 731L542 673Z'),
       eye:new Path2D('M599 207L685 312L686 478L600 574L514 478L515 312Z')};
   }
@@ -44,11 +47,12 @@ const RIKA_MODEL = (() => {
     c.save();c.translate(x+(firing?0:(st.shakeX||0)),y+(firing?0:(st.bob||0)*.5));c.scale(dir*SCALE,SCALE);
     c.globalAlpha*=st.alpha;c.translate(-X,-BASE);
     if(!p.bow&&!p.eye&&!p.jaw&&Math.max(p.left,p.right)<.08){c.drawImage(src,0,0);c.restore();return;}
-    const l=layers(src);
-    c.drawImage(l.tail,0,0);
+    const m=c.getTransform && c.getTransform();
+    const l=layers(src,m && Math.hypot(m.a,m.b)>.4 ? .75 : .375);
+    c.drawImage(...l.tail);
     c.translate(X,WAIST);c.rotate(p.bow);c.translate(-X,-WAIST);
-    function arm(px,a,s){c.save();c.translate(px,552);c.rotate(a);c.translate(-px,-552);c.drawImage(s,0,0);c.restore();}
-    arm(401,p.left,l.left);arm(797,-p.right,l.right);c.drawImage(l.body,0,0);
+    function arm(px,a,s){c.save();c.translate(px,552);c.rotate(a);c.translate(-px,-552);c.drawImage(...s);c.restore();}
+    arm(401,p.left,l.left);arm(797,-p.right,l.right);c.drawImage(...l.body);
     if(p.jaw>0){c.save();c.translate(0,550);c.scale(1,1+p.jaw);c.translate(0,-550);c.clip(l.jaw);c.drawImage(src,0,0);c.restore();}
     if(p.eye>0){c.save();c.clip(l.eye);c.globalAlpha*=p.eye;c.drawImage(image('rika-open'),0,0);c.restore();}
     c.restore();

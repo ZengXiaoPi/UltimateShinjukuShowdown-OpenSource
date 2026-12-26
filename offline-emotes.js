@@ -596,7 +596,6 @@ function pickFriendEmoteSlot(slot) {
 }
 let emoteMenuBound = false;
 function rebuildEmoteMenu() {
-  ensureEmoteAssets();
   const menu = document.getElementById('friendEmoteMenu');
   if (!menu) return;
   menu.textContent = '';

@@ -369,8 +369,6 @@ function todoCatBase(todo){
 }
 CHARS.todoMaoniang=todoCatBase(CHARS.todo);
 
-
-
 /* ============================================================
    躯干 / 腿 / 手臂 / 头发 / 头（与七人素体同一套，改成按 T 取尺寸）
    ============================================================ */
@@ -10508,7 +10506,7 @@ function reflection(c, x, w, col, inten) {
 
 /* ========================== 游戏本体（原 game.js） ========================== */
 const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
 /* ---- 手机端特效降级 ----
    Canvas2D 的 shadowBlur 是逐像素模糊，是整套画面里最贵的一笔开销（几十处角色 / 技能 / 领域都在用）。
    手机低档关闭主画布的模糊发光，原有描边和填充仍照常绘制。中高档不受影响。 */
@@ -12834,12 +12832,15 @@ function dotTick(fn) { DOT_HIT++; try { return fn(); } finally { DOT_HIT--; } }
 function burst(x, y, n, color, spd, life) {
   for (let i = 0; i < n; i++) {
     const a = rnd() * Math.PI * 2, s = rand(1, spd || 5);
-    particles.push({
-      x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1,
-      t: 0, life: life || rand(20, 45), color, size: rand(2, 5)
-    });
+    const p = burstPool.pop() || { burstOnly:true };
+    p.x=x; p.y=y; p.vx=Math.cos(a)*s; p.vy=Math.sin(a)*s-1;
+    p.t=0; p.life=life||rand(20,45); p.color=color; p.size=rand(2,5);
+    p.cast=null; p.gojoBurst=null;
+    particles.push(p);
   }
 }
+const burstPool = [];
+
 function doShake(v) { shake = Math.max(shake, v); }
 function doFlash(color, a) { flashColor = color; flashAlpha = Math.max(flashAlpha, a); }
 
@@ -24536,10 +24537,11 @@ function paintYukiDebris(c,W,H,G,X,foeX,t,overload=0) {
   c.fillStyle=sky;c.fillRect(0,0,W,H);
   stars(palette,t);debris(palette,t);floor(palette,t);
 }
+let yukiCache={};
 function drawYukiSky(d) {
   if(d.t<=0 || d.t>=d.dur) return;
   if(!yukiDebrisCanvas) yukiDebrisCanvas=document.createElement('canvas');
-  const scale=clamp(cv.width/W,1,2);
+  const scale=Math.min(cv.width/W,FX_LOW?.6:1);
   const width=Math.round(W*scale),height=Math.round(H*scale);
   if(yukiDebrisCanvas.width!==width || yukiDebrisCanvas.height!==height){
     yukiDebrisCanvas.width=width;yukiDebrisCanvas.height=height;
@@ -24548,7 +24550,11 @@ function drawYukiSky(d) {
   c.setTransform(width/960,0,0,height/540,0,0);
   const cx=d.cx == null ? d.owner.x : d.cx,cy=d.cy == null ? d.owner.y-d.owner.h*.55 : d.cy;
   const foe=brawl()?foeOfF(d.owner):sukuna;
-  paintYukiDebris(c,960,540,GROUND*540/H,d.owner.x*960/W,(foe && foe.x != null ? foe.x : W*.69)*960/W,d.t/60);
+  const tick=Math.floor(d.t/(FX_LOW?4:2));
+  if(yukiCache.owner!==d || yukiCache.tick!==tick || yukiCache.width!==width){
+    paintYukiDebris(c,960,540,GROUND*540/H,d.owner.x*960/W,(foe && foe.x != null ? foe.x : W*.69)*960/W,d.t/60);
+    yukiCache={owner:d,tick,width};
+  }
   domainReveal(d,cx,cy,()=>ctx.drawImage(yukiDebrisCanvas,0,0,W,H),true);
 }
 function yukiGarudaOrbit(actor) {
@@ -30212,8 +30218,16 @@ function update() {
       }
       p.dead = true;                                   // 无论是否适应，都会被踩掉
     }
-    if (p.dead || p.t > p.life) { particles.splice(i, 1); continue; }
   }
+  // Preserve order and include particles spawned by hit callbacks above.
+  let alive = 0;
+  for (const p of particles) {
+    if (p.dead || p.t > p.life) {
+      if (p.burstOnly && burstPool.length < 1024) burstPool.push(p);
+    } else particles[alive++] = p;
+  }
+  particles.length = alive;
+
   if (brawl()) CAST = null;
   for (let i = floaters.length - 1; i >= 0; i--) {
     const f = floaters[i]; f.t++;
@@ -35973,12 +35987,6 @@ function drawDummy() {
   b.globalCompositeOperation = 'source-over';
   b.globalAlpha = 1;
   b.clearRect(0, 0, DUM_BOX.w, DUM_BOX.h);
-  // 描边：一圈淡红光晕，够区分阵营又不糊掉本体
-  b.save();
-  b.shadowColor = 'rgba(255,64,64,.7)';
-  b.shadowBlur = 8;
-  paint();
-  b.restore();
   // 本体
   paint();
   // 很淡的红蒙版：只作用在人物像素上
@@ -35993,6 +36001,7 @@ function drawDummy() {
   ctx.translate(x, y);
   ctx.rotate(ang);
   ctx.scale(sx, sy);
+  ctx.shadowColor='rgba(255,64,64,.7)'; ctx.shadowBlur=8;
   ctx.drawImage(DUM_CV, 0, 0, bw, bh,
     -DUM_BOX.w / 2, -DUM_BOX.h * DUM_BOX.foot, DUM_BOX.w, DUM_BOX.h);
   ctx.restore();
@@ -36705,6 +36714,7 @@ function voidPuffTex() {
 // —— 一访问就是 ReferenceError。同理所有烘焙都塞进 setTimeout，绝不在调用栈里同步摸 let。
 var VOID_WARMED = '';
 function warmVoidTextures() {
+  if (typeof state === 'undefined' || state !== 'play' || !gojo || gojo.key!=='gojo') return;
   const key = cv.width + 'x' + cv.height;
   if (VOID_WARMED === key) return;
   VOID_WARMED = key;
@@ -36932,13 +36942,23 @@ function radialOpening(at){
   }
   c.restore();
 }
+let riftBase;
 function whiteRift(at, amount){
   c.fillStyle='#010206';c.fillRect(0,0,W,H);
   const {x,y}=voidCore;
   const r=186, core=r*.48;
+  if(!riftBase){
+    riftBase=document.createElement('canvas');
+    riftBase.width=W; riftBase.height=H;
+    const target=c;
+    c=riftBase.getContext('2d');
+    try {
   const halo=r*2.7;
   glow(x,y,halo,[[0,'rgba(5,7,13,0)'],[.29,'rgba(23,55,95,0.094118)'],[.43,'rgba(34,89,156,0.196078)'],
     [.55,'rgba(33,75,133,0.172549)'],[.74,'rgba(15,55,101,0.133333)'],[1,'rgba(8,13,26,0)']]);
+    } finally { c=target; }
+  }
+  c.drawImage(riftBase,0,0);
   c.save();c.translate(x,y);
   c.globalCompositeOperation='screen';
   for(const [angle,distance,size,color] of [
@@ -37074,7 +37094,7 @@ function paintScene(d){
   c.save();c.globalAlpha*=opacity;c.drawImage(closingLayer,0,0,W,H);c.restore();
 }
 function paint(d){
-  if(!brawl()){paintScene(d);return;}
+  c=ctx;
   const step=IS_TOUCH_DEVICE?4:2;
   const paintFrame=d.t<YUTA_DOM_IN ? Math.floor(d.t/step)*step :
     YUTA_DOM_IN+Math.floor((d.t-YUTA_DOM_IN)/step)*step;
@@ -37083,7 +37103,7 @@ function paint(d){
     brawlLayerContext=brawlLayer.getContext('2d');
   }
   if(!brawlLayerContext){paintScene(d);return;}
-  const scale=IS_TOUCH_DEVICE?.65:1;
+  const scale=Math.min(cv.width/W,IS_TOUCH_DEVICE?.65:1);
   const width=Math.round(W*scale),height=Math.round(H*scale);
   const resized=brawlLayer.width!==width || brawlLayer.height!==height;
   if(resized){brawlLayer.width=width;brawlLayer.height=height;}
@@ -37114,6 +37134,7 @@ function camera(d){
   ctx.translate(-voidCore.x,-voidCore.y);
 }
 function flashFrame(d){
+  c=ctx;
   const {at,remaining,outro}=phase(d);
   if(at>1.11 && at<1.55) flash(at<opening ? ease((at-1.11)/.13) : 1-ease((at-opening-.045)/.155));
   if(remaining<outro){
@@ -38662,7 +38683,7 @@ function yutaDomLayer() {
 
 // 通用：任何领域都从一个点展开 / 收束回施术者身上
 // paint(c) 负责把整个领域画进传入的 2D 上下文
-function domainReveal(d, cx, cy, paint, autoLayers) {
+function domainReveal(d, cx, cy, paint) {
   const pIn = clamp(d.t / YUTA_DOM_IN, 0, 1);
   const pOut = clamp((d.dur - d.t) / (d.out || YUTA_DOM_OUT), 0, 1);
   const p = Math.min(pIn, pOut);
@@ -38681,40 +38702,27 @@ function domainReveal(d, cx, cy, paint, autoLayers) {
   // （否则 R 很大时会变成「叠 10 个全屏」，实测 t=83 那一帧要 100ms）
   if (R >= diag) { paint(); return; }
 
-  // 还没铺满时，把领域「裁进一个圆里」画，圆外什么都不动 —— 它本来就没被覆盖过。
-  // 旧做法是：整屏快照 → 画领域 → 用径向遮罩把快照抠圆 → 整屏贴回。
-  // 每帧两次 1920×1080 的整屏拷贝 + 一次整屏渐变合成，实测单帧 31.9ms，
-  // 领域一开帧率直接掉到个位数（1920 下 8fps 上下）。改成 clip 后是 1.6ms。
-  // 边缘：外圈到内圈叠若干层，半径从 R 收到 0.60R、透明度由 3% 升到 100%，
-  // 复刻原来「0.62R 实心、往外渐隐」的羽化带（实测截图与原版几乎无差）。
-  // 最外圈留 3% 而不是 0：不然边界会缩到内圈、露出一条硬边。
-  // 层数。默认就是原来那 10 层，别的领域（乙骨 / 虎杖 / 日车 / 真人）行为完全不变。
-  // 只有 autoLayers=true 的调用方（目前只有无量空处）才按「圆有多大」降层：
-  // 每层都要把整个领域重画一遍，而它那种整屏不透明底的领域最贵 —— 固定 10 层时实测
-  // 展开中段 19ms、收束 22ms，就是玩家说的「放领域卡一下」。
-  // 阈值是像素对比量出来的：N=3 和 N=10 的差别跟 N=5 和 N=10 的差别几乎一样
-  // （都是 1.3% 的像素、边缘羽化带深浅差 19%），因为每层 paint 内部都会把 globalAlpha
-  // 重设回领域自己的 fade，叠加收益是 1-(1-f)^N 的边际递减 —— 再往上堆层数纯烧钱。
-  // 圆小的时候层数多但面积小（便宜），圆大到快满屏时降到 3 层，峰值单帧 19ms → 11ms。
-  const N = autoLayers
-    ? (R >= diag * 0.30 ? 3 : (R >= diag * 0.15 ? 6 : 10))
-    : 10;
-  for (let i = N - 1; i >= 0; i--) {
-    const u = i / (N - 1);                    // 1 = 最外圈
-    const k = 1 - 0.40 * u;                   // 半径：1 → 0.60
-    const a = 0.03 + 0.97 * Math.pow(1 - u, 1.5);
+  const width = Math.min(cv.width, FX_LOW ? 640 : W);
+  const layer = revealLayer || (revealLayer = document.createElement('canvas'));
+  const height = Math.round(width * H / W);
+  if (layer.width !== width) { layer.width=width; layer.height=height; }
+  const target = ctx;
+  ctx = layer.getContext('2d');
+  ctx.save();
+  try {
+    ctx.setTransform(width/W,0,0,height/H,0,0);
+    ctx.clearRect(0,0,W,H);
     ctx.save();
-    try {
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(1, R * k), 0, Math.PI * 2);
-      ctx.clip();
-      paint();
-    } finally {
-      ctx.restore();             // ★ paint() 抛异常也必须退：留下的裁剪区会毒掉之后每一帧
-    }
-  }
+    try { paint(); } finally { ctx.restore(); }
+    const mask=ctx.createRadialGradient(cx,cy,R*.62,cx,cy,R);
+    mask.addColorStop(0,'black'); mask.addColorStop(1,'transparent');
+    ctx.globalCompositeOperation='destination-in';
+    ctx.fillStyle=mask;
+    ctx.fillRect(0,0,W,H);
+  } finally { ctx.restore(); ctx=target; }
+  ctx.drawImage(layer,0,0,W,H);
 }
+let revealLayer;
 
 // 真赝相爱：乙骨自己的领域
 function drawYutaDomain(d) {
@@ -42533,8 +42541,6 @@ function drawTodoDuelStage(seq) {
   ctx.moveTo(60, -116); ctx.lineTo(25, -135);
   ctx.stroke();
 
-
-
   // 灯罩画在扫灯和舞台装饰上方，熄灭后仍保留可读的轮廓。
   ctx.save();
   for (let i = 0; i < 8; i++) {
@@ -43968,36 +43974,34 @@ function drawClashScene(c) {
   if (colors[0] === colors[1]) colors[1] = CLASH_FOE;
   // 场景底图降频绘制，裂口和镜头仍每帧更新。
   const low = FX_LOW;
-  const interval = low ? 8 : IS_TOUCH_DEVICE ? 4 : 2;
+  const interval = low ? 8 : 4;
   const winnerIndex = c.result > 0 ? 0 : 1;
-  const sceneSize = Math.min(cv.width, low ? 768 : W);
+  const sceneSize = Math.min(cv.width, low ? 576 : 800);
   const savedSeed = RNG_S;
   const fresh = clashSceneSource !== c || clashSceneSize !== sceneSize;
   try {
     for (let i = 0; i < 2; i++) {
       if (finish === 1 && i !== winnerIndex) continue;
-      const sceneTick = low && c.resolved ? -2 : Math.floor((age + (low ? i * 4 : 0)) / interval);
+      const sceneTick = low && c.resolved ? -2 : Math.floor((age + i * interval / 2) / interval);
       if (!fresh && clashSceneTicks[i] === sceneTick) continue;
       let layer = clashSceneLayers[i];
       if (!layer) layer = clashSceneLayers[i] = document.createElement('canvas');
       const width = sceneSize, height = Math.round(width * H / W);
       if (layer.width !== width || layer.height !== height) { layer.width = width; layer.height = height; }
+      const main=ctx;
+      ctx=layer.getContext('2d');
       ctx.save();
       try {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        ctx.setTransform(width/W,0,0,height/H,0,0);
+        ctx.clearRect(0,0,W,H);
         drawBackground();
         const boss = !versus && i === 1;
         const won = c.resolved && (i === 0 ? c.result > 0 : c.result < 0);
         const active = won && domains.find(d => d.clashSettled && !d.collapsing &&
           (boss ? d.type === 'shrine' && !d.ryomen : d.owner === actors[i]));
         clashSceneDomain(keys[i], actors[i], actors[1-i], clamp(age + 26, 1, 294), boss, active);
-        const buffer = layer.getContext('2d');
-        buffer.clearRect(0, 0, width, height);
-        buffer.drawImage(cv, 0, 0, width, height);
         clashSceneTicks[i] = sceneTick;
-      } finally { ctx.restore(); }
+      } finally { ctx.restore(); ctx=main; }
     }
     clashSceneSource = c;
     clashSceneSize = sceneSize;
@@ -44692,9 +44696,9 @@ let frameCount = 0;
 // 只剩一片黑加个竖屏提示）。所以把「一帧做什么」和「谁来驱动下一帧」拆开：
 // rAF 能用就用 rAF，用不了退回 setTimeout，画面至少能跑起来。
 let rafStop = false;            // true = 当前由定时器驱动（rAF 已停摆）
-if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { if (!todoStageBackdrop) prepareTodoStageBackdrop(); });
+
 const todoDuelMusic = new Audio('bgm/todo-duel.m4a');
-todoDuelMusic.preload = 'auto';
+todoDuelMusic.preload = 'none';
 let todoDuelMusicSeq = null;
 let todoDuelPreviousMusic = null;
 let todoDuelMusicPending = null;
@@ -44802,6 +44806,7 @@ function netRecoverStep(p, now, f, buf) {
   return true;
 }
 function loopBody(now) {
+  if (document.hidden) return;
   syncTodoDuelMusic();
   syncPurpleVoice();
   syncProjectionMusic();
@@ -44811,7 +44816,6 @@ function loopBody(now) {
   try { syncTouchUI(); } catch (e) { showRuntimeError((e && e.stack) || String(e), 'syncTouchUI'); }
   if (state !== 'play' && state !== 'win' && state !== 'lose') return;
   const dt = Math.min(50, now - last); last = now;
-  qAutoTick(now);                     // 带不动就自动降画质（默认已是低档，不会继续降）
   if (paused) {
     if (NETG.on && NETG.perf) { NETG.perf.waitingSince = null; NETG.perf.debtMs = 0; }
     if (resumeAt) {
@@ -44829,6 +44833,7 @@ function loopBody(now) {
   if (replayFrozen) return;           // 回放已收场：状态是 win 但那是「定格」用的假状态，不许再跑死亡演出
   if (endFrozen) return;              // 战绩卡开着：比赛已经结束，背后的画面 / 逻辑一并停住
   if (replayOn && (replayPaused || replayExitPending)) return; // 退出确认期间定格，取消继续
+  if (state === "play" && !REW.on && !replayOn) qAutoTick(now);
   // 回卷到目标帧后直接渲染，普通回放快进走下面的分支。
   if (REW.on) { rewindStepLoop(now); return; }
   // 联机断线重连（刷新页面后）：按服务器日志空跑追帧，追上前不渲染、不按 60Hz 节流（见 friend-room.js）
@@ -44922,6 +44927,12 @@ let lastLoopAt = 0;                 // 上一次真正跑到帧的时刻
    被跳过的拍不改 last，dt 会原样累加到下一拍，逻辑速度完全不变。 */
 const PAINT_MIN_MS = 10;
 let lastPaintAt = 0;
+document.addEventListener('visibilitychange', () => {
+  rafStop=false;
+  lastLoopAt=last=performance.now();
+  acc=0;
+  Q_AUTO.t=Q_AUTO.bad=Q_AUTO.good=0;
+});
 function loop(now) {
   lastLoopAt = performance.now();
   rafStop = false;                  // rAF 活着 → 定时器驱动下一拍自行退出
@@ -44932,7 +44943,7 @@ function loop(now) {
   loopBody(now);
 }
 function timerLoop() {
-  if (!rafStop) { timerOn = false; return; }
+  if (document.hidden || !rafStop) { timerOn = false; return; }
   loopBody(performance.now());
   if (rafStop) setTimeout(timerLoop, 16); else timerOn = false;
 }
@@ -44961,6 +44972,7 @@ function rafProbe() {
   setTimeout(() => { rafProbeBusy = false; }, 1200);   // 没回来就过会儿再试
 }
 setInterval(() => {
+  if (document.hidden) return;
   if (rafStop) { rafProbe(); return; }
   if (performance.now() - lastLoopAt > 900) startTimerDrive();
 }, 500);
@@ -45143,28 +45155,9 @@ function backToSelect() { pauseToSelect(); }
 // 合成器没丢掉旧图层（旧画面被当成一张纹理贴在屏幕上）。
 // 处理：进战斗后立刻同步重画一帧，并在全屏动画结束的几个时间点补画 + 踢一下合成层。
 function battleRepaintKick() {
-  const wake = () => {
-    if (state !== 'play' && state !== 'win' && state !== 'lose') return;
-    const st = document.getElementById('start');
-    if (st) {
-      st.style.display = 'none';                // 幂等：万一被谁改回来了，这里兜住
-      void st.offsetWidth;                      // 立刻结算一次样式，别让「隐藏」和「重画」挤在同一帧里
-    }
-    fitCanvas();                                 // 画布位图对齐当前显示尺寸
-    render();                                    // 不等 rAF，立刻画出这一帧
-  };
-  const nudge = () => {                          // 重建 #wrap 的合成层，丢掉旧纹理
-    const w = document.getElementById('wrap');
-    if (!w) return;
-    w.style.transform = 'translateZ(0)';
-    requestAnimationFrame(() => { w.style.transform = ''; });
-  };
-  wake();
-  nudge();
-  requestAnimationFrame(wake);
-  setTimeout(() => { wake(); nudge(); }, 120);
-  setTimeout(wake, 400);
-  setTimeout(wake, 900);
+  // The initial frame precedes fullscreen. Resize events already call fitCanvas.
+  last = performance.now();
+  acc = 0;
 }
 function startGame() {
   closeSkinPanel();
@@ -45583,6 +45576,7 @@ function battleScore(win) {
 }
 
 function resetGame() {
+  warmModels([charKey].concat(BRAWL.myTeam||[],BRAWL.foeTeam||[]));
   stopPurpleVoice();
   syncFilmControls(false);lastPurityFrame=null;capturePurityWorld=false;
   duelFilm=null;
@@ -46182,7 +46176,7 @@ function fitCanvas() {
   const h = Math.round(w * 9 / 16);
   if (cv.width !== w || cv.height !== h) {
     cv.width = w; cv.height = h;
-    warmVoidTextures();          // 画布重建 = 无量空处的贴图作废，趁现在重新烘（幂等，按尺寸判定）
+    if (gojo) warmVoidTextures();          // 画布重建 = 无量空处的贴图作废，趁现在重新烘（幂等，按尺寸判定）
   }
   SCALE = w / W;
   // 改画布尺寸会连内容一起清掉：暂停时画面是定格不重绘的，这里补画一帧，
@@ -48246,6 +48240,7 @@ function paintSelBg(target, resScale) {
   c.fillRect(0, 0, w, h);
 }
 function selLoop() {
+  if (getComputedStyle(document.getElementById('selActor')).display==='none') return;
   requestAnimationFrame(selLoop);
   if (state !== 'start') return;
   const el = document.getElementById('start');
@@ -48319,7 +48314,15 @@ function applyCharLock() {
 window.applyCharLock = applyCharLock;
 window.applySukunaLock = applyCharLock;   // 旧钩子名保留，toy-unlock.js 两个都认
 
+function warmModels(keys) {
+  for (const id of ['mahoraga-reference','rika-closed','rika-open']) {
+    if (id!=='mahoraga-reference' && !keys.includes('yuta')) continue;
+    const img=document.getElementById(id);
+    if(img && !img.hasAttribute('src')) img.src=img.dataset.src;
+  }
+}
 function selectChar(k) {
+  if (k==='yuta') warmModels([k]);
   // 该角色未解锁：不切人，直接拉起它的解锁面板
   if (charLockedKey(k)) { onLockedCharClick(k); return; }
   // 重复点已选中的角色：照常刷新面板，但不重播切人的淡出 / 淡入
@@ -48351,10 +48354,10 @@ const CHAR_SLOT_COLS = 5;    // 抽屉里每行的角色位（固定 5 个，别
 const CHAR_SLOT_ROWS = 2;    // 每个阵营预留两行 → 上限 10 位
 let charDrawerOpen = false;
 // 一张角色卡的内部结构（栏里和抽屉里共用，只有外层尺寸不同）
-function charCardInner(k) {
+function charCardInner(k, drawer) {
   const locked = charLockedKey(k);
-  return '<img class="char-art" src="' + selKardUrl(k) + '" alt="">' +
-    '<canvas class="char-portrait" width="132" height="164"></canvas>' +
+  return (drawer ? '<canvas class="char-portrait" width="132" height="164"></canvas>' :
+    '<img class="char-art" loading="lazy" src="' + selKardUrl(k).replace('kard/','kard/thumb/') + '" alt="">') +
     (locked ? lockMask(k) : '') +
     (window.Dec24 ? Dec24.mark(k) : '') +
     '<div class="char-name">' + characterDisplayName(k) + '</div>';
@@ -48375,7 +48378,7 @@ function buildCharButtons() {
       b.innerHTML = charCardInner(k);
       b.onclick = () => selectChar(k);
       row.appendChild(b);
-      drawCharPortrait(b.querySelector('canvas'), k, equippedSkin(k));
+
     }
   }
   // ② 抽屉：按阵营分组，一行一组
@@ -48397,11 +48400,11 @@ function buildCharButtons() {
         const c = document.createElement('div');
         c.className = 'cd-card' + (k === charKey && !locked ? ' sel' : '') + (locked ? ' locked' : '');
         c.dataset.c = k;
-        c.innerHTML = charCardInner(k);
+        c.innerHTML = charCardInner(k,true);
         // 先收抽屉再选人：角色没解锁时会弹解锁面板，别让抽屉压在它上面
         c.onclick = () => { closeCharDrawer(); selectChar(k); };
         rowEl.appendChild(c);
-        drawCharPortrait(c.querySelector('canvas'), k, equippedSkin(k));
+        if (charDrawerOpen) drawCharPortrait(c.querySelector('canvas'), k, equippedSkin(k));
         n++;
       }
       box.appendChild(wrap);
@@ -48413,6 +48416,13 @@ function buildCharButtons() {
 function toggleCharDrawer() { charDrawerOpen ? closeCharDrawer() : openCharDrawer(); }
 function openCharDrawer() {
   charDrawerOpen = true;
+  for (const card of document.querySelectorAll('#charGroups .cd-card')) {
+    const canvas=card.querySelector('canvas'), k=card.dataset.c;
+    if (canvas && !canvas.dataset.painted) {
+      drawCharPortrait(canvas,k,equippedSkin(k));
+      canvas.dataset.painted='1';
+    }
+  }
   const d = document.getElementById('charDrawer');
   const m = document.getElementById('charMask');
   const t = document.getElementById('charTab');
@@ -49855,7 +49865,7 @@ function drawHyDuelMap() {
   ctx.scale(sm, sm);
   // 把镜头交给地图：远景 / 中景 / 世界层各按 0.22 / 0.55 / 1 的视差跟着走，
   // 横向移动时能看出前后层次（原来整张图一起平移，画面是平的）
-  HM.drawScene(ctx, map, { x: camMap, y: 0 }, frame / 60, { w: metrics.W, h: metrics.H, cacheStatic: FX_LOW });
+  HM.drawScene(ctx, map, { x: camMap, y: 0 }, frame / 60, { w: metrics.W, h: metrics.H, cacheStatic: true });
   ctx.restore();
 }
 
@@ -53248,14 +53258,6 @@ function drawBrawlFoe() {
   b.globalCompositeOperation = 'source-over';
   b.globalAlpha = 1;
   b.clearRect(0, 0, box.w, box.h);
-  if (!boss) {
-    // 描边：一圈淡红光晕，够区分阵营又不糊掉本体
-    b.save();
-    b.shadowColor = 'rgba(255,64,64,.7)';
-    b.shadowBlur = 8;
-    paint();
-    b.restore();
-  }
   // 本体
   paint();
   if (!boss) {
@@ -53269,6 +53271,7 @@ function drawBrawlFoe() {
   // 贴回主画布（BOSS 隐身 / 突进期间整个人都不画）
   ctx.save();
   ctx.globalAlpha *= naoyaWardBodyAlpha(f);
+  if (!boss) { ctx.shadowColor='rgba(255,64,64,.7)'; ctx.shadowBlur=8; }
   ctx.drawImage(FOE_CV, 0, 0, bw, bh,
     x - box.w / 2, y - box.h * box.foot, box.w, box.h);
   ctx.restore();
@@ -61440,7 +61443,7 @@ function mgElephPose(u) {
 function buildMgElephShatter(u) {
   const pose = mgElephPose(u);
   const off = u.mgOff || (u.mgOff = document.createElement('canvas'));
-  const s = SCALE;
+  const s = .5;
   off.width = Math.round(W * s);
   off.height = Math.round(H * s);
   const c = off.getContext('2d');
@@ -61450,7 +61453,7 @@ function buildMgElephShatter(u) {
 
   // 取不透明像素做取样点，抽稀到 ~1200 个
   const data = c.getImageData(0, 0, off.width, off.height).data;
-  const stride = Math.max(3, Math.round(s * 4));
+  const stride = Math.max(1, Math.round(s * 4));
   const raw = [];
   for (let y = 0; y < off.height; y += stride) {
     for (let x = 0; x < off.width; x += stride) {
