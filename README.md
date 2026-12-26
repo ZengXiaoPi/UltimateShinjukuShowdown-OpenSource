@@ -10,6 +10,14 @@
 
 ![离线版主界面](_meta/preview.png)
 
+## GitHub Pages 在线游玩
+
+部署成功后可在浏览器打开 [在线游戏](https://zengxiaopi.github.io/UltimateShinjukuShowdown-OpenSource/)。存档保存在当前浏览器，和本地离线版分开。
+
+首次部署时，在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。将改动推送到 `main` 后，[部署工作流](.github/workflows/pages.yml) 会校验资源并发布游戏。也可以在 **Actions → Deploy game to GitHub Pages → Run workflow** 选择 `main` 手动发布。
+
+发布包只包含 [资源清单](_meta/manifest.json) 中列出的文件。更新游戏资源时请同步更新清单并运行 `python3 verify.py`。Fork 的仓库请使用部署任务输出的站点地址。
+
 ## 快速开始
 
 ```bash
