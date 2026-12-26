@@ -11087,6 +11087,7 @@ function loadSettings() {
     settings.autoBattleFullscreen = saved.autoBattleFullscreen !== false;
     settings.bossModel = saved.bossModel === 'classic' ? 'classic' : 'new';
     settings.quality = validQuality(saved.quality);
+    if (['canvas','webgl','auto'].includes(saved.backend)) settings.backend=saved.backend;
     for (const field of document.querySelectorAll('[data-render]')) {
       const k=field.dataset.render;
       if (Array.from(field.options).some(o=>o.value===saved[k])) settings[k]=saved[k];
@@ -11266,13 +11267,33 @@ function qAutoTick(now) {
   }
   Q_AUTO.display(renderer,now,settings.monitor);
 }
+function syncBackendUI() {
+  const status=document.getElementById('backendStatus');
+  for (const button of document.querySelectorAll('#backendSeg button')) {
+    const selected=button.dataset.backend===settings.backend;
+    button.classList.toggle('sel',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+  status.classList.toggle('warning',!!renderer.error || !!renderer.software);
+  if (renderer.device) {
+    status.textContent=renderer.software
+      ? 'WebGL 2 正在用 CPU 模拟，建议选择 CPU 模式'
+      : '当前使用 WebGL 2 · 实验功能';
+  } else if (renderer.error==='Software WebGL') {
+    status.textContent='检测到软件模拟，已自动选择 Canvas 2D';
+  } else if (renderer.error==='Sustained slow frames') {
+    status.textContent='帧率持续偏低，已自动切换到 Canvas 2D';
+  } else if (renderer.error) {
+    status.textContent='WebGL 2 不可用，已回退到 Canvas 2D';
+  } else {
+    status.textContent='当前使用 Canvas 2D · 适合没有 GPU 加速的设备';
+  }
+}
 function configureRenderer() {
   renderer.timing=settings.monitor==='detail';
   document.getElementById('renderMetrics').hidden=true;
-  if (renderer.mode!==settings.backend) {
-    renderer.init(settings.backend);
-    if (renderer.error) sysToast('当前环境使用 Canvas 2D');
-  }
+  if (renderer.mode!==settings.backend) renderer.init(settings.backend);
+  syncBackendUI();
   Q_AUTO.reset();
   for (const field of document.querySelectorAll('[data-render]')) {
     field.value=settings[field.dataset.render];
@@ -61829,4 +61850,17 @@ function p1Act(act) {
 renderer.redraw=()=>{
   if (battleEntitiesReady() && ['play','win','lose'].includes(state)) render();
 };
+renderer.onStatus=syncBackendUI;
+document.getElementById('backendSeg').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-backend]');
+  if (!button || (button.dataset.backend===settings.backend && !renderer.error)) return;
+  settings.backend=button.dataset.backend;
+  saveSettings();
+  renderer.init(settings.backend);
+  Q_AUTO.reset();
+  Q_AUTO.level=0;
+  if (Q_RT.eff) applyQualityRt(null);
+  else renderer.redraw();
+  paintSelBg();
+});
 configureRenderer();

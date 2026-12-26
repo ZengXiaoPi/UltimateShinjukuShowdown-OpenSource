@@ -22,6 +22,7 @@
         this.redraw();
       });
       this.redraw=()=>{};
+      this.onStatus=()=>{};
     }
     init(mode) {
       this.monitor.dispose();
@@ -31,18 +32,22 @@
       if (this.device) this.device.dispose();
       this.device=this.scene=null;
       this.output.hidden=true;
-      if (mode==='canvas') return;
+      this.software=false;
+      this.hardware=null;
+      if (mode==='canvas') { this.onStatus(); return; }
       try {
         const gl=this.output.getContext('webgl2',{alpha:true,stencil:true,antialias:false,preserveDrawingBuffer:true});
         if (!gl || gl.isContextLost() || !gl.getContextAttributes().stencil) throw Error('WebGL 2 unavailable');
         const debug=gl.getExtension('WEBGL_debug_renderer_info');
         this.hardware=gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
-        if (mode==='auto' && /software|swiftshader|llvmpipe|softpipe|basic render/i.test(this.hardware)) {
+        this.software=/software|swiftshader|llvmpipe|softpipe|basic render|lavapipe|swrast/i.test(this.hardware);
+        if (mode==='auto' && this.software) {
           throw Error('Software WebGL');
         }
         this.device=new R.Device(gl);
         this.scene=new R.SceneRenderer(this.device);
         this.resize();
+        this.onStatus();
         for (const id of ['titleScreen','chapterSel']) this.ui.picture(document.getElementById(id),'bg/title.jpg');
       } catch(error) { this.fallBack(error.message); }
     }
@@ -53,7 +58,8 @@
       this.output.hidden=true;
       if (this.device && !this.device.gl.isContextLost()) this.device.dispose();
       this.scene=this.device=null;
-      console.warn('Canvas 2D',reason);
+      this.onStatus();
+      if (reason!=='Software WebGL') console.warn('Canvas 2D',reason);
     }
     resize() {
       if (!this.device) return;

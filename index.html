@@ -1043,6 +1043,9 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
     transition:.14s; white-space:nowrap;
     touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   }
+  #keysPanel #backendStatus { color:#c4b6de; }
+  #keysPanel #backendStatus.warning { color:#ffcb80; }
+  #keysPanel #backendSeg button:focus-visible { outline:2px solid #eee5ff; outline-offset:2px; }
   #keysPanel .set-seg button:hover { border-color:rgba(200,170,255,.62); color:#efe8ff; }
   #keysPanel .set-seg button.sel {
     color:var(--gold); font-weight:600;
@@ -3838,6 +3841,22 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
           <div class="ks-item col">
             <div class="ks-item-top">
               <div class="ks-meta">
+                <strong id="backendTitle">渲染模式</strong>
+                <small id="backendStatus" role="status">当前使用 Canvas 2D</small>
+              </div>
+              <div class="ks-ctl">
+                <div class="set-seg" id="backendSeg" role="group" aria-labelledby="backendTitle" aria-describedby="backendStatus">
+                  <button type="button" data-backend="canvas" aria-pressed="true" class="sel">CPU</button>
+                  <button type="button" data-backend="webgl" aria-pressed="false">GPU</button>
+                  <button type="button" data-backend="auto" aria-pressed="false">自动</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ks-item col">
+            <div class="ks-item-top">
+              <div class="ks-meta">
                 <strong>画质档位</strong>
                 <small id="qualityTip">卡就调低 · 画面略软、帧率更高</small>
               </div>
@@ -3851,9 +3870,6 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
             </div>
           </div>
 
-          <label class="ks-item"><strong>渲染模式</strong>
-            <select data-render="backend"><option value="canvas">Canvas 2D</option><option value="auto">自动</option><option value="webgl">WebGL 2（实验）</option></select>
-          </label>
           <label class="ks-item"><strong>帧率</strong>
             <select data-render="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select>
           </label>
