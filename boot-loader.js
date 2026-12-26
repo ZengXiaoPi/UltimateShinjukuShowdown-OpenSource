@@ -8,7 +8,7 @@
   const count = document.getElementById('bootCount');
   const retry = document.getElementById('bootRetry');
   const wrap = document.getElementById('wrap');
-  const images = ['bg/title.jpg', 'bg/XINSU.jpg', 'kard/gojo.jpg', 'kard/itadori.jpg', 'kard/sukuna.jpg'];
+  const images = ['bg/title.jpg'];
   const total = images.length + 1; // DOM ready and the first-screen textures.
   let completed = 0, failed = false, finishing = false, next = 0;
   const introMs = 500;

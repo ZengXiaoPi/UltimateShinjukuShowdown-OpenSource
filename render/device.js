@@ -100,6 +100,12 @@
         float warp=exp(-abs(r-1.)*3.)*(.65+.25*sin(a*5.+aux.w));
         pixel*=vec4(.89,.32,.46,1.)*warp;
       }
+      if(mode.x==14.) {
+        float i=floor((point.y-aux.y)/aux.z);
+        float x=point.x-sin(aux.x*.02+i)*18.;
+        float y=aux.y+8.+i*aux.z+sin(x*.012+aux.x*.03+i)*3.;
+        pixel*=1.-smoothstep(.3,1.2,abs(point.y-y));
+      }
       if(mode.z>0. && pixel.a<.5) discard;
     }`;
   const zero=[0,0,0,0],white=[1,1,1,1],identity={a:1,b:0,c:0,d:1,e:0,f:0};

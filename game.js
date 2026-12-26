@@ -36520,10 +36520,11 @@ function voidBake(name, cx, cy, paint) {
   b.setTransform(pw / W, 0, 0, pw / W, 0, 0);
   paint(b);
   VOID_BGC[name] = { key: key, cv: bg };            // 尺寸或中心变了自动重烘
+  bg.renderVersion=1;
   return bg;
 }
 function voidBlit(img) {
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, 0, 0); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img,0,0,ctx.device?ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.h:ctx.canvas.height); ctx.restore();
 }
 // 虚空内部的绘制。fg=true 只画最靠近镜头的一层（画在 UI 之上做前景视差）
 /* ================= 无量空处 · 环状核心 =================
@@ -37281,13 +37282,14 @@ function shrineBake(name, paint) {
   b.setTransform(pw / W, 0, 0, pw / W, 0, 0);
   paint(b);
   SHRINE_BGC[name] = { key: key, cv: bg };     // 画布尺寸变了自动重烘
+  bg.renderVersion=1;
   return bg;
 }
 function shrineBlit(img, a) {
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, a));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(img, 0, 0);
+  ctx.drawImage(img,0,0,ctx.device?ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.h:ctx.canvas.height);
   ctx.restore();
 }
 // 神龛本体：原点在水面线的正中，向上为负 y。pal 决定红（水上）/ 青（倒影）两套配色
@@ -37530,7 +37532,8 @@ function drawShrineDomain(d) {
     ctx.fillStyle = pg; ctx.fillRect(bx - 44, WATER_Y - 40, 88, H - WATER_Y + 40);
   }
   ctx.strokeStyle = 'rgba(130,235,240,.18)'; ctx.lineWidth = 1.4;
-  for (let i = 0; i < 5; i++) {
+  if (ctx.device) ctx.submit([0,WATER_Y,W,H-WATER_Y],ctx.strokeStyle,[14,0,0,0],null,undefined,[frame,WATER_Y,(H-WATER_Y)/5,0]);
+  else for (let i = 0; i < 5; i++) {
     const yy = WATER_Y + 8 + i * (H - WATER_Y) / 5;
     const off = Math.sin(frame * 0.02 + i) * 18;
     ctx.beginPath();
@@ -38744,6 +38747,7 @@ function yutaBake() {
   bb.setTransform(pw / W, 0, 0, pw / W, 0, 0);
   YUTA_DOM.paintWorld(bb);
   YUTA_BG_CACHE = { key: key, cv: bg };
+  bg.renderVersion=1;
   return bg;
 }
 
@@ -39681,6 +39685,7 @@ function jogoDomainLayer(name, paint) {
   g.globalCompositeOperation = 'source-over';
   paint(g);
   slot.key = key;
+  slot.cv.renderVersion=key;
   return slot.cv;
 }
 
@@ -42531,6 +42536,7 @@ function todoStageRhythm(seq) {
 let todoStageBackdrop = null;
 function prepareTodoStageBackdrop() {
   const layer = document.createElement('canvas');
+  layer.renderVersion=1;
   layer.width = W;
   layer.height = H;
   const ctx = layer.getContext('2d');
@@ -42927,6 +42933,7 @@ function drawSpaceWarnBands() {
 // 顺序：空间错位薄带 → 「解」的黑缝 → 「捌」的白色刀光。
 let _sliceSnap = null, _sliceSctx = null, _sliceTaken = -1;
 function ryoSliceSnap() {
+  if (ctx.device) return GameRender.CaptureRenderer.snapshot(ctx,'slice');
   if (!_sliceSnap || _sliceSnap.width !== cv.width || _sliceSnap.height !== cv.height) {
     _sliceSnap = document.createElement('canvas');   // 窗口尺寸变了要重建，否则快照会和画布对不上
     _sliceSnap.width = cv.width; _sliceSnap.height = cv.height;
@@ -43052,7 +43059,8 @@ function drawRyoCutLayer() {
 // 中间露出底色 —— 读起来就是刀把屏幕划开、两半错位了一下。
 let _dimSnap = null, _dimSctx = null;
 function snapshotDimFrame() {
-  if (!_dimSnap) {
+  if (ctx.device) { _dimSnap=GameRender.CaptureRenderer.snapshot(ctx,'dimension'); return; }
+  if (!_dimSnap || _dimSnap.handle) {
     _dimSnap = document.createElement('canvas');
     _dimSctx = _dimSnap.getContext('2d');
   }
@@ -44304,7 +44312,7 @@ function paintGame(view) {
     drawDuelFilm(farewell);return;
   }
   renderBattleScene();
-  if(duelFilm&&duelFilm.entry&&duelFilm.t<12){
+  if(duelFilm&&duelFilm.entry&&(!duelFilm.entry.handle || (ctx.device && !duelFilm.entry.dead))&&duelFilm.t<12){
     const k=duelFilm.t/12;
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1-k*k*(3-2*k);
     ctx.drawImage(duelFilm.entry,0,0,cv.width,cv.height);ctx.restore();
@@ -44586,9 +44594,12 @@ function renderBattleScene(){
   if (!riposte && miwaFestival(A)) drawMiwaFestivalGuard(A);
   if (brawl() && miwaFestival(B)) drawMiwaFestivalGuard(B);
   if(purity){
-    if(!purityWorldFrame)purityWorldFrame=document.createElement('canvas');
+    if(ctx.device) purityWorldFrame=GameRender.CaptureRenderer.snapshot(ctx,'purity');
+    else {
+    if(!purityWorldFrame || purityWorldFrame.handle)purityWorldFrame=document.createElement('canvas');
     if(purityWorldFrame.width!==cv.width||purityWorldFrame.height!==cv.height){purityWorldFrame.width=cv.width;purityWorldFrame.height=cv.height;}
     const layer=purityWorldFrame.getContext('2d');layer.globalCompositeOperation='copy';layer.drawImage(renderer.capture(),0,0);
+    }
     lastPurityFrame=purity;capturePurityWorld=false;
     ctx.save();drawBattleFloaters();ctx.restore();
   }
@@ -45248,6 +45259,7 @@ function pauseToSelect() {
   state = 'start';
   const st = document.getElementById('start');
   st.style.display = 'flex';
+  renderSelArt(charKey);
   const sb2 = document.getElementById('startBtn');
   if (sb2) { const t = sb2.querySelector('.sel-go-txt'); if (t) t.textContent = trainIntent ? '开 始 训 练' : '开 始 决 战'; }
   syncTrainSelectUI();        // 训练场：隐藏无意义的难度选择
@@ -45692,7 +45704,7 @@ function battleScore(win) {
 }
 
 function resetGame() {
-  warmModels([charKey].concat(BRAWL.myTeam||[],BRAWL.foeTeam||[]));
+  warmModels(brawl() ? [charKey].concat(BRAWL.myTeam||[],BRAWL.foeTeam||[]) : [charKey]);
   stopPurpleVoice();
   syncFilmControls(false);lastPurityFrame=null;capturePurityWorld=false;
   duelFilm=null;
@@ -46066,6 +46078,7 @@ function titleStart() {
   document.getElementById('titleScreen').style.display = 'none';
   const st = document.getElementById('start');
   st.style.display = 'flex';
+  renderSelArt(charKey);
   closeCharDrawer();
   // 人物从左滑入 + 淡入（重播动画）
   st.classList.remove('enter');
@@ -47796,6 +47809,7 @@ function renderSelArt(k) {
     skinButton.onclick = () => toggleCharacterSkins(k, skinButton);
     mountSkinTabs(skinButton,k,false);
   }
+  if (document.getElementById('start').style.display!=='flex') return;
   const url = selKardUrl(k);
   // ★ 先让所有在途的预加载回调过期，再判断能不能省事：
   //   快速连切时「当前 src 恰好是目标」并不安全 —— 期间可能还有别人的图正要落地，
@@ -56262,6 +56276,7 @@ function paintMahitoDomain(d) {
   const t = d.t;
   mahitoDomainBake();
   // 三张 1:1 贴图搞定整块背景（缩放贴图会走双线性采样，实测贵一倍多，不划算）
+  MAHITO_BG.renderVersion=MAHITO_NEAR.renderVersion=MAHITO_VIG.renderVersion=1;
   ctx.drawImage(MAHITO_BG, 0, 0, W, H);
   // 中近景 + 近景巨掌整体上下浮动几像素：读作「无数只手在往里合拢」
   ctx.drawImage(MAHITO_NEAR, 0, Math.sin(t * 0.015) * 7, W, H);
@@ -59206,7 +59221,9 @@ function drawMahoCineFrame() {
   const c = mahoCine;
   if (!c) return;
   // ① 世界层已经画在画布上了：先拷一张快照（演出要把整个画面旋转 180°，只能对位图做）
-  if (!mahoSnap) {
+  if (ctx.device) mahoSnap=GameRender.CaptureRenderer.snapshot(ctx,'mahoraga');
+  else {
+  if (!mahoSnap || mahoSnap.handle) {
     mahoSnap = document.createElement('canvas');
     mahoSnap.width = W; mahoSnap.height = H;
     mahoSnapCtx = mahoSnap.getContext('2d');
@@ -59214,6 +59231,7 @@ function drawMahoCineFrame() {
   mahoSnapCtx.setTransform(1, 0, 0, 1, 0, 0);
   mahoSnapCtx.clearRect(0, 0, W, H);
   mahoSnapCtx.drawImage(renderer.capture(), 0, 0, cv.width, cv.height, 0, 0, W, H);
+  }
   // ② 清屏，按演出镜头重画（底图就是刚才的快照，再叠半透明黑幕与锁链 / 茧 / 真身）
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.clearRect(0, 0, W, H);

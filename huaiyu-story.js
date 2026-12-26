@@ -2140,6 +2140,7 @@ var __HY_CSS = `
       if (!target) { paint(ctx); return; }
       target.translate(pad, pad);
       paint(target);
+      layer.renderVersion=1;
       battleLayers[name] = layer;
     }
     ctx.drawImage(layer, -pad, -pad);

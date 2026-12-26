@@ -20,6 +20,7 @@ const RIKA_MODEL = (() => {
       if(include)c.clip(include);
       c.drawImage(src,0,0);c.globalCompositeOperation='destination-out';
       for(const p of excludes)c.fill(p);
+      canvas.renderVersion=1;
       return [canvas,x,y,w,h];
     }
     return cuts={src,scale,tail:layer(paths[0],[],342,817,518,495),
