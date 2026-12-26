@@ -8985,7 +8985,7 @@ return {
   CHARS: CHARS, BASE: BASE, TOTAL: TOTAL,
   R: BASE,
   rigOf: rigOf, heightOf: heightOf,
-  draw: drawFigure,
+  draw(c,key,rig,pose) { return GameRender.SkeletonRenderer.draw(c,key,rig,pose,drawFigure); },
   blank: blankPose, blend: blendPose,
   attack: attackPose, idle: idlePose, walk: walkPose,
   // 编辑器会直接传一个角色对象进来；传 key 时仍然走角色专属动作
@@ -10244,6 +10244,14 @@ function reflection(c, x, w, col, inten) {
       if (this.bgRuin === false) this.bgRuin = null;
     },
 
+    tick() {
+      /* 两态之间用缓动 crossfade，不硬切 —— 硬切会像换了一张图 */
+      const target = this.phase >= 1 ? 1 : 0;
+      this.fade += (target - this.fade) * 0.055;
+      if (Math.abs(target - this.fade) < 0.003) this.fade = target;
+
+      this.flash=Math.max(0,this.flash-.042);
+    },
     drops: [],
     bake() {
       const sc = mk().getContext('2d');
@@ -10269,11 +10277,6 @@ function reflection(c, x, w, col, inten) {
       if (!this.gMag && !this.glowFailed) {
         try { this.bake(); } catch (e) { this.glowFailed = true; }
       }
-
-      /* 两态之间用缓动 crossfade，不硬切 —— 硬切会像换了一张图 */
-      const target = this.phase >= 1 ? 1 : 0;
-      this.fade += (target - this.fade) * 0.055;
-      if (Math.abs(target - this.fade) < 0.003) this.fade = target;
 
       if (this.fade <= 0.001) {
         c.drawImage(bg, 0, 0, W, H);
@@ -10495,8 +10498,7 @@ function reflection(c, x, w, col, inten) {
       if (this.flash > 0.002) {
         c.fillStyle = 'rgba(255,196,146,' + (this.flash * 0.85).toFixed(3) + ')';
         c.fillRect(0, 0, W, H);
-        this.flash -= 0.042;
-        if (this.flash < 0) this.flash = 0;
+
       }
       return true;
     }
@@ -28310,7 +28312,53 @@ function drawGetoBeam(b) {
 // 遮罩后面还在跑宿傩 AI、还在出招出声，听起来就像「战斗根本没停」——这一层直接掐掉。
 var HY_WORLD_PAUSED = false;
 window.setHyWorldPause = function (on) { HY_WORLD_PAUSED = !!on; };
+const animationFrames=new WeakMap();
+function bossAttackProgress(s) {
+  const key = s.phase === 1 ? 'sukuna' : 'sukunaTrue';
+  let ap = null;
+  if (s.attacking > 0) {
+    const total = (s.attackKind === 'ranged') ? 20 : 46;
+    ap = 1 - s.attacking / total;
+  } else if (s.abyss && key==='sukuna' && !s.transforming) {
+    // 复用远程攻击的20帧动作，发射对齐第10帧，不触发额外的「解」。
+    const c=s.abyss.cast||s.abyss.fx;
+    if(c && c.id==='water'){
+      const t=10+(c===s.abyss.cast?c.t-c.end:c.age);
+      if(t>=0 && t<20)ap=t/20;
+    }
+  }
+  return ap;
+}
 function update() {
+  const before=battleFrame;
+  updateBattle();
+  if (battleFrame===before || !battleEntitiesReady()) return;
+  const seed=RNG_S;
+  try {
+    const sample=(actor,pose)=>animationFrames.set(actor,{frame,battleFrame,pose:Object.freeze({...pose})});
+    if (A && A.key) sample(A,rigPose(A));
+    if (B && brawl() && B.key) sample(B,rigPose(B));
+    else if (B && !brawl() && (!train() || trainLive())) {
+      sample(B,rigPoseBoss(B,B.phase===1?'sukuna':'sukunaTrue',bossAttackProgress(B)));
+    }
+    if (mahoraga && mahoraga.alive) {
+      const ap=mahoWorkshopOn()?MAHORAGA_MODEL.bossProgress(mahoraga,frame)
+        :(mahoraga.telegraph>0?1-mahoraga.telegraph/24:null);
+      sample(mahoraga,rigPoseBoss(mahoraga,'mahoraga',ap));
+    }
+    if (train() && !trainLive()) {
+      DUMMY.pose=RIG.blend(DUMMY.pose||RIG.blank(),RIG.idleOf('megumi',frame*.016),.24);
+    }
+    if (window.BGS && BGS.night) BGS.night.tick();
+  } finally { RNG_S=seed; }
+}
+function sampledPose(g,key,ap) {
+  const cached=animationFrames.get(g);
+  if (cached && cached.frame===frame && cached.battleFrame===battleFrame) return {...cached.pose};
+  const copy=Object.assign({},g,{_rig:g._rig && {...g._rig}});
+  return key ? rigPoseBoss(copy,key,ap) : rigPose(copy);
+}
+function updateBattle() {
   if(B && B.interruptPlayerDomain){B.interruptPlayerDomain=false;interruptIncarnationDomains(A,B);}
   // 插叙不占战斗帧：倒计时、硬直、延迟队列、随机数和录像均留在命中帧。
   if(duelFilm){
@@ -34076,7 +34124,7 @@ return {
   CHARS: CHARS, BASE: BASE, TOTAL: TOTAL,
   R: BASE,
   rigOf: rigOf, heightOf: heightOf,
-  draw: drawFigure,
+  draw(c,key,rig,pose) { return GameRender.SkeletonRenderer.draw(c,key,rig,pose,drawFigure); },
   blank: blankPose, blend: blendPose,
   attack: attackPose, idle: idlePose, walk: walkPose,
   // 编辑器会直接传一个角色对象进来；传 key 时仍然走角色专属动作
@@ -34787,7 +34835,7 @@ function drawCharBody(cx, g, ox, oy, sc, withAura, lookOverride, previewSkin) {
   const key = hyLook ? hyKey : (skinModel || (RIG.CHARS[g.key] ? g.key : 'gojo'));
   const accent = RIG.CHARS[key].accent || (RIG.CHARS[g.key] && RIG.CHARS[g.key].accent);
   const gs = (RIG.CHARS[key].gameScale || RIG_SCALE) * hySprScale();
-  let pose = rigPose(g);
+  let pose = sampledPose(g);
   if(key==='gojoCat' && !uraumeFallFrozen(g) && !naoyaFrozen(g) && !miwaLateCutActive(g) && !g.todoDuelSwing){
     // 仅替换绘制姿态；保留五条悟原有的挥击帧、技能和判定。
     pose=catBattlePose(g);
@@ -34827,6 +34875,7 @@ function drawCharBody(cx, g, ox, oy, sc, withAura, lookOverride, previewSkin) {
   try {
     RIG.draw(cx, key, null, pose);
   } catch (e) {
+    if (cx.device) throw e;
     // 老内核缺某个 canvas API 时，把真实错因抖出来（只报一次），
     // 顺便保证下面的 restore 一定执行，不让整个人形把画布状态带歪
     if (!RIG_ERR[key]) {
@@ -35970,45 +36019,51 @@ function drawDummy() {
   const key = 'megumi';
   const gs = (RIG.CHARS[key] && RIG.CHARS[key].gameScale) || RIG_SCALE;
   const tgt = RIG.idleOf(key, frame * 0.016);
-  const cur = DUMMY.pose || (DUMMY.pose = RIG.blank());
-  const pose = RIG.blend(cur, tgt, 0.24);
+  const pose = {...(DUMMY.pose || tgt)};
   pose.noShadow = true;
   // 先画进离屏画布，再用 source-atop 只在人物像素上刷一层淡红（同乱斗敌方处理）
   const s = (cv.width / W) || SCALE || 1;
   const bw = Math.max(2, Math.ceil(DUM_BOX.w * s)), bh = Math.max(2, Math.ceil(DUM_BOX.h * s));
-  if (!DUM_CV) { DUM_CV = document.createElement('canvas'); DUM_CX = DUM_CV.getContext('2d'); }
-  if (DUM_CV.width !== bw || DUM_CV.height !== bh) { DUM_CV.width = bw; DUM_CV.height = bh; }
-  const b = DUM_CX;
-  const paint = () => {
-    b.save();
-    b.translate(DUM_BOX.w / 2, DUM_BOX.h * DUM_BOX.foot);
-    b.scale(-DUMMY_SCALE * gs, DUMMY_SCALE * gs);     // 面朝左侧（玩家）
-    RIG.draw(b, key, null, pose);
-    b.restore();
-  };
-  b.setTransform(s, 0, 0, s, 0, 0);
-  b.globalCompositeOperation = 'source-over';
-  b.globalAlpha = 1;
-  b.clearRect(0, 0, DUM_BOX.w, DUM_BOX.h);
-  // 本体
-  paint();
-  // 很淡的红蒙版：只作用在人物像素上
-  b.setTransform(1, 0, 0, 1, 0, 0);
-  b.globalCompositeOperation = 'source-atop';
-  b.fillStyle = 'rgba(255,52,52,0.14)';
-  b.fillRect(0, 0, bw, bh);
-  b.globalCompositeOperation = 'source-over';
+  if (ctx.device) {
+    ctx.save();
+    ctx.translate(x,y); ctx.rotate(ang); ctx.scale(sx,sy);
+    GameRender.SkeletonRenderer.opponent(ctx,'DUM',DUM_BOX,s,key,pose,-DUMMY_SCALE*gs,gs,0,0,true,RIG.draw);
+    ctx.restore();
+  } else {
+    if (!DUM_CV) { DUM_CV = document.createElement('canvas'); DUM_CX = DUM_CV.getContext('2d'); }
+    if (DUM_CV.width !== bw || DUM_CV.height !== bh) { DUM_CV.width = bw; DUM_CV.height = bh; }
+    const b = DUM_CX;
+    const paint = () => {
+      b.save();
+      b.translate(DUM_BOX.w / 2, DUM_BOX.h * DUM_BOX.foot);
+      b.scale(-DUMMY_SCALE * gs, DUMMY_SCALE * gs);     // 面朝左侧（玩家）
+      RIG.draw(b, key, null, pose);
+      b.restore();
+    };
+    b.setTransform(s, 0, 0, s, 0, 0);
+    b.globalCompositeOperation = 'source-over';
+    b.globalAlpha = 1;
+    b.clearRect(0, 0, DUM_BOX.w, DUM_BOX.h);
+    // 本体
+    paint();
+    // 很淡的红蒙版：只作用在人物像素上
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    b.globalCompositeOperation = 'source-atop';
+    b.fillStyle = 'rgba(255,52,52,0.14)';
+    b.fillRect(0, 0, bw, bh);
+    b.globalCompositeOperation = 'source-over';
 
-  // 贴回主画布：受击的摇摆 / 形变作用在这一层
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(ang);
-  ctx.scale(sx, sy);
-  ctx.shadowColor='rgba(255,64,64,.7)'; ctx.shadowBlur=8;
-  ctx.drawImage(DUM_CV, 0, 0, bw, bh,
-    -DUM_BOX.w / 2, -DUM_BOX.h * DUM_BOX.foot, DUM_BOX.w, DUM_BOX.h);
-  ctx.restore();
+    // 贴回主画布：受击的摇摆 / 形变作用在这一层
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(sx, sy);
+    ctx.shadowColor='rgba(255,64,64,.7)'; ctx.shadowBlur=8;
+    ctx.drawImage(DUM_CV, 0, 0, bw, bh,
+      -DUM_BOX.w / 2, -DUM_BOX.h * DUM_BOX.foot, DUM_BOX.w, DUM_BOX.h);
+    ctx.restore();
 
+  }
   // 受击高光：胸腹位置闪一下暖白
   if (hit > 0) {
     ctx.save();
@@ -36062,19 +36117,8 @@ function drawSukuna() {
   // ===== 素体渲染 =====
   // 两个阶段是两套模型，各带一套走 / 砍：十影收着上身横斩，原身四臂分批出手
   const key = s.phase === 1 ? 'sukuna' : 'sukunaTrue';
-  let ap = null;
-  if (s.attacking > 0) {
-    const total = (s.attackKind === 'ranged') ? 20 : 46;
-    ap = 1 - s.attacking / total;
-  } else if (s.abyss && key==='sukuna' && !s.transforming) {
-    // 复用远程攻击的20帧动作，发射对齐第10帧，不触发额外的「解」。
-    const c=s.abyss.cast||s.abyss.fx;
-    if(c && c.id==='water'){
-      const t=10+(c===s.abyss.cast?c.t-c.end:c.age);
-      if(t>=0 && t<20)ap=t/20;
-    }
-  }
-  const pose = rigPoseBoss(s, key, ap);
+  const ap = bossAttackProgress(s);
+  const pose = sampledPose(s,key,ap);
   // 被冲击波顶着：站姿僵住，只抖不摆
   if (bracing) { pose.lean = 0.18; pose.legA = 0.12; pose.legB = -0.12; }
   const classic = settings.bossModel === 'classic';
@@ -36387,7 +36431,7 @@ function drawMahoBody(m) {
   const ap = mahoWorkshopOn() ? MAHORAGA_MODEL.bossProgress(m, frame)
     : (m.telegraph > 0 ? 1 - m.telegraph / 24 : null);
   const duel = todoActiveDuel();
-  const pose = (duel && duel.target !== m && duel.mahoPose) || rigPoseBoss(m, 'mahoraga', ap);
+  const pose = (duel && duel.target !== m && duel.mahoPose) || sampledPose(m,'mahoraga',ap);
   const mgs = RIG.CHARS.mahoraga.gameScale || RIG_SCALE;
   ctx.save();
   ctx.translate(m.x, m.y);
@@ -41578,7 +41622,7 @@ function drawBattleFloaters(){
     // 只靠描边是读不出来的。方角 + 1px 亮边，和人物 / HUD 是同一套矩形语言。
     // 伤害数字不加底板（一屏十几个会糊成一片）。
     if (f.hold) {
-      const tw = f.labelWidth == null ? (f.labelWidth = ctx.measureText(f.text).width) : f.labelWidth;
+      const tw = ctx.measureText(f.text).width;
       const px = f.x - tw / 2 - 12, pw = tw + 24;
       const py = f.y - f.size - 2, ph = f.size + 14;
       ctx.save();
@@ -53257,44 +53301,51 @@ function drawBrawlFoe() {
   }
   ctx.restore();
   // 姿势只推进一次，离屏里重复绘制不会让动画加速
-  const basePose = rigPose(f);
+  const basePose = sampledPose(f);
   const pose = key==='gojoCat' && !uraumeFallFrozen(f) && !naoyaFrozen(f) && !miwaLateCutActive(f) && !f.todoDuelSwing
     ? catBattlePose(f) : basePose;
   pose.chosoBlood = f.chosoSurge > 0 ? .22+.43*(f.chosoLife||0)/300 : 0;
   pose.noShadow = true;
   const s = (cv.width / W) || SCALE || 1;
   const bw = Math.max(2, Math.ceil(box.w * s)), bh = Math.max(2, Math.ceil(box.h * s));
-  if (!FOE_CV) { FOE_CV = document.createElement('canvas'); FOE_CX = FOE_CV.getContext('2d'); }
-  if (FOE_CV.width !== bw || FOE_CV.height !== bh) { FOE_CV.width = bw; FOE_CV.height = bh; }
-  const b = FOE_CX;
-  const paint = () => {
-    b.save();
-    b.translate(box.w / 2, box.h * box.foot);
-    b.scale((f.facing || 1) * gs, gs);
-    RIG.draw(b, key, null, pose);
-    b.restore();
-  };
-  b.setTransform(s, 0, 0, s, 0, 0);
-  b.globalCompositeOperation = 'source-over';
-  b.globalAlpha = 1;
-  b.clearRect(0, 0, box.w, box.h);
-  // 本体
-  paint();
-  if (!boss) {
-    // 很淡的红蒙版：只作用在人物像素上
-    b.setTransform(1, 0, 0, 1, 0, 0);
-    b.globalCompositeOperation = 'source-atop';
-    b.fillStyle = 'rgba(255,52,52,0.14)';
-    b.fillRect(0, 0, bw, bh);
+  if (ctx.device) {
+    ctx.save();
+    ctx.globalAlpha*=naoyaWardBodyAlpha(f);
+    GameRender.SkeletonRenderer.opponent(ctx,'FOE',box,s,key,pose,(f.facing||1)*gs,gs,x,y,!boss,RIG.draw);
+    ctx.restore();
+  } else {
+    if (!FOE_CV) { FOE_CV = document.createElement('canvas'); FOE_CX = FOE_CV.getContext('2d'); }
+    if (FOE_CV.width !== bw || FOE_CV.height !== bh) { FOE_CV.width = bw; FOE_CV.height = bh; }
+    const b = FOE_CX;
+    const paint = () => {
+      b.save();
+      b.translate(box.w / 2, box.h * box.foot);
+      b.scale((f.facing || 1) * gs, gs);
+      RIG.draw(b, key, null, pose);
+      b.restore();
+    };
+    b.setTransform(s, 0, 0, s, 0, 0);
     b.globalCompositeOperation = 'source-over';
+    b.globalAlpha = 1;
+    b.clearRect(0, 0, box.w, box.h);
+    // 本体
+    paint();
+    if (!boss) {
+      // 很淡的红蒙版：只作用在人物像素上
+      b.setTransform(1, 0, 0, 1, 0, 0);
+      b.globalCompositeOperation = 'source-atop';
+      b.fillStyle = 'rgba(255,52,52,0.14)';
+      b.fillRect(0, 0, bw, bh);
+      b.globalCompositeOperation = 'source-over';
+    }
+    // 贴回主画布（BOSS 隐身 / 突进期间整个人都不画）
+    ctx.save();
+    ctx.globalAlpha *= naoyaWardBodyAlpha(f);
+    if (!boss) { ctx.shadowColor='rgba(255,64,64,.7)'; ctx.shadowBlur=8; }
+    ctx.drawImage(FOE_CV, 0, 0, bw, bh,
+      x - box.w / 2, y - box.h * box.foot, box.w, box.h);
+    ctx.restore();
   }
-  // 贴回主画布（BOSS 隐身 / 突进期间整个人都不画）
-  ctx.save();
-  ctx.globalAlpha *= naoyaWardBodyAlpha(f);
-  if (!boss) { ctx.shadowColor='rgba(255,64,64,.7)'; ctx.shadowBlur=8; }
-  ctx.drawImage(FOE_CV, 0, 0, bw, bh,
-    x - box.w / 2, y - box.h * box.foot, box.w, box.h);
-  ctx.restore();
   if (boss) drawBossAuraRing(x, y, hySprScale() * 1.23);
   delete pose.noShadow;
   // 状态特效
@@ -55632,33 +55683,35 @@ function drawMahitoHuman(h) {
   pose.noShadow = true;
   const s = (cv.width / W) || SCALE || 1;
   const bw = Math.max(2, Math.ceil(MHF_BOX.w * s)), bh = Math.max(2, Math.ceil(MHF_BOX.h * s));
-  if (!MHF_CV) { MHF_CV = document.createElement('canvas'); MHF_CX = MHF_CV.getContext('2d'); }
-  if (MHF_CV.width !== bw || MHF_CV.height !== bh) { MHF_CV.width = bw; MHF_CV.height = bh; }
-  const b = MHF_CX;
-  const paint = () => {
-    b.save();
-    b.translate(MHF_BOX.w / 2, MHF_BOX.h * MHF_BOX.foot);
-    b.scale((h.dir || 1) * gs, gs);
-    RIG.draw(b, key, null, pose);
-    b.restore();
-  };
-  b.setTransform(s, 0, 0, s, 0, 0);
-  b.globalCompositeOperation = 'source-over';
-  b.globalAlpha = 1;
-  b.clearRect(0, 0, MHF_BOX.w, MHF_BOX.h);
-  b.save();
-  b.shadowColor = 'rgba(255,64,64,.7)';
-  b.shadowBlur = 7;
-  paint();
-  b.restore();
-  paint();
-  b.setTransform(1, 0, 0, 1, 0, 0);
-  b.globalCompositeOperation = 'source-atop';
-  b.fillStyle = 'rgba(255,52,52,0.14)';
-  b.fillRect(0, 0, bw, bh);
-  b.globalCompositeOperation = 'source-over';
-  ctx.drawImage(MHF_CV, 0, 0, bw, bh,
-    h.x - MHF_BOX.w / 2, h.y - MHF_BOX.h * MHF_BOX.foot, MHF_BOX.w, MHF_BOX.h);
+  if (ctx.device) {
+    ctx.save();
+
+    GameRender.SkeletonRenderer.opponent(ctx,'MHF',MHF_BOX,s,key,pose,(h.dir||1)*gs,gs,h.x,h.y,true,RIG.draw);
+    ctx.restore();
+  } else {
+    if (!MHF_CV) { MHF_CV = document.createElement('canvas'); MHF_CX = MHF_CV.getContext('2d'); }
+    if (MHF_CV.width !== bw || MHF_CV.height !== bh) { MHF_CV.width = bw; MHF_CV.height = bh; }
+    const b = MHF_CX;
+    const paint = () => {
+      b.save();
+      b.translate(MHF_BOX.w / 2, MHF_BOX.h * MHF_BOX.foot);
+      b.scale((h.dir || 1) * gs, gs);
+      RIG.draw(b, key, null, pose);
+      b.restore();
+    };
+    b.setTransform(s, 0, 0, s, 0, 0);
+    b.globalCompositeOperation = 'source-over';
+    b.globalAlpha = 1;
+    b.clearRect(0, 0, MHF_BOX.w, MHF_BOX.h);
+    paint();
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    b.globalCompositeOperation = 'source-atop';
+    b.fillStyle = 'rgba(255,52,52,0.14)';
+    b.fillRect(0, 0, bw, bh);
+    b.globalCompositeOperation = 'source-over';
+    ctx.drawImage(MHF_CV, 0, 0, bw, bh,
+      h.x - MHF_BOX.w / 2, h.y - MHF_BOX.h * MHF_BOX.foot, MHF_BOX.w, MHF_BOX.h);
+  }
   delete pose.noShadow;
 }
 // Q 召唤的改造人：人类素体同款骨架，只换肤色（青 / 蓝 / 红）

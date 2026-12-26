@@ -19,6 +19,10 @@
       coord=vec2(gl_VertexID & 1,gl_VertexID >> 1);
       point=rect.xy+coord*rect.zw;
       vec2 child=mat2(local.xy,local.zw)*point+origins.zw;
+      if(params.x==8.) {
+        float weight=max(0.,(coord.y-data.z)/(1.-data.z));
+        child=mix(child,child+mat2(local.xy,local.zw)*data.xy,weight);
+      }
       child+=motion.xy*motion.z+vec2(0.,motion.w*motion.z*(motion.z-1.)*.5);
       vec2 position=mat2(parent.xy,parent.zw)*child+origins.xy;
       gl_Position=vec4(position/resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
@@ -33,7 +37,7 @@
     out vec4 pixel;
     void main() {
       pixel=tint;
-      if(mode.x==1.) pixel*=texture(tex,uv);
+      if(mode.x==1. || mode.x==8.) pixel*=texture(tex,uv);
       if(mode.x==2.) {
         float r=length(coord*2.-1.);
         float aa=max(fwidth(r),.0001);

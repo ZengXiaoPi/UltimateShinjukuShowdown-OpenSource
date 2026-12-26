@@ -86,6 +86,7 @@ const MAHORAGA_MODEL = (() => {
     function cuff(x,w,angle,lift){
       const drop=((p.mahoGround?p.bob||0:0)+(lift||0))/(unit*t.leg/24);
       const brace=(p.mahoGround?p.lunge||0:0)/(unit*t.chest/30*(1306-seam));
+      if (c.device) return GameRender.SkeletonRenderer.cuff(c,img,x,seam-4,w,1316-seam,brace-1.55*(angle||0),drop);
       c.save();c.translate(0,seam);c.transform(1,0,brace-1.55*(angle||0),1-drop/(1306-seam),0,0);c.translate(0,-seam);
       crop(x,seam-4,w,1316-seam);c.restore();
     }
