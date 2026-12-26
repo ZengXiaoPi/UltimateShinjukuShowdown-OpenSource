@@ -34904,24 +34904,25 @@ function drawCharBody(cx, g, ox, oy, sc, withAura, lookOverride, previewSkin) {
 // 主菜单角色立绘：彩色光晕 + 角色全身像
 function drawCharPortrait(cvEl, key, skin) {
   if (!cvEl) return;
-  const pctx = cvEl.getContext('2d');
-  const PW = cvEl.width, PH = cvEl.height;
-  const c = CHARS[key] || CHARS.gojo;
-  pctx.clearRect(0, 0, PW, PH);
-  // 角色专属色光晕
-  pctx.save();
-  pctx.globalAlpha = 0.32;
-  pctx.fillStyle = c.color;
-  pctx.beginPath(); pctx.arc(PW / 2, PH * 0.55, PH * 0.36, 0, Math.PI * 2); pctx.fill();
-  pctx.restore();
-  // 底部地面阴影
-  pctx.save();
-  pctx.globalAlpha = 0.35;
-  pctx.fillStyle = '#000';
-  pctx.beginPath(); pctx.ellipse(PW / 2, PH * 0.93, PW * 0.3, 7, 0, 0, Math.PI * 2); pctx.fill();
-  pctx.restore();
-  const sc = PH / 180;
-  drawCharBody(pctx, { key: key, facing: 1 }, PW / 2, PH * 0.92, sc, true, null, skin);
+  renderer.ui.paint(cvEl, pctx=>{
+    const PW = cvEl.width, PH = cvEl.height;
+    const c = CHARS[key] || CHARS.gojo;
+    pctx.clearRect(0, 0, PW, PH);
+    // 角色专属色光晕
+    pctx.save();
+    pctx.globalAlpha = 0.32;
+    pctx.fillStyle = c.color;
+    pctx.beginPath(); pctx.arc(PW / 2, PH * 0.55, PH * 0.36, 0, Math.PI * 2); pctx.fill();
+    pctx.restore();
+    // 底部地面阴影
+    pctx.save();
+    pctx.globalAlpha = 0.35;
+    pctx.fillStyle = '#000';
+    pctx.beginPath(); pctx.ellipse(PW / 2, PH * 0.93, PW * 0.3, 7, 0, 0, Math.PI * 2); pctx.fill();
+    pctx.restore();
+    const sc = PH / 180;
+    drawCharBody(pctx, { key: key, facing: 1 }, PW / 2, PH * 0.92, sc, true, null, skin);
+  });
 }
 /* 角色渲染自检：老内核最怕「画了但一个像素都没有」这种静默失败 ——
    背景正常、人物全空，还不报错。开局 3 秒后在离屏画布上试画一次五条悟，
@@ -47660,15 +47661,18 @@ function syncSkinPanel(p) {
   if(!p.preview){p.canvas.remove();return}
   const canvas=p.canvas;canvas.className='fitCanvas';canvas.width=1048;canvas.height=590;
   p.actor.appendChild(canvas);
-  const c=canvas.getContext('2d'),scale=(model.startsWith('todo')?5:5.7)*(RIG.CHARS[model].gameScale||RIG_SCALE);
+  const scale=(model.startsWith('todo')?5:5.7)*(RIG.CHARS[model].gameScale||RIG_SCALE);
   const idle=model==='naoko'?'naoya':model.startsWith('miwa')?'miwa':model;
   const color=getComputedStyle(p.actor).getPropertyValue('--acc');
   function draw(t){
     if(skinPanel!==p)return;
     if(!p.actor.getClientRects().length){closeSkinPanel();return}
-    c.clearRect(0,0,1048,590);c.save();c.translate(524,510);c.fillStyle='#07061499';
-    c.beginPath();c.ellipse(0,0,158,14,0,0,Math.PI*2);c.fill();c.strokeStyle=color;c.stroke();
-    c.scale(scale,scale);RIG.draw(c,model,null,RIG.idleOf(idle,t/1000));c.restore();
+    renderer.ui.paint(canvas,c=>{
+      c.clearRect(0,0,1048,590);
+      c.save();c.translate(524,510);c.fillStyle='#07061499';
+      c.beginPath();c.ellipse(0,0,158,14,0,0,Math.PI*2);c.fill();c.strokeStyle=color;c.stroke();
+      c.scale(scale,scale);RIG.draw(c,model,null,RIG.idleOf(idle,t/1000));c.restore();
+    });
     p.frame=requestAnimationFrame(draw);
   }
   p.frame=requestAnimationFrame(draw);
@@ -48235,140 +48239,144 @@ function paintSelBg(target, resScale) {
   if (!cv || !cv.clientWidth || !cv.clientHeight) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1) * (resScale || 1);
   const w = cv.clientWidth, h = cv.clientHeight;
+  const stamp=[w,h,dpr,!!renderer.device].join('/');
+  if (cv.renderStamp===stamp) return;
+  cv.renderStamp=stamp;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  const c = cv.getContext('2d');
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.clearRect(0, 0, w, h);
+  renderer.ui.paint(cv,c=>{
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
 
-  // 夜空
-  const sky = c.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#0d0a1e');
-  sky.addColorStop(0.42, '#1a1130');
-  sky.addColorStop(0.72, '#231438');
-  sky.addColorStop(1, '#08060f');
-  c.fillStyle = sky;
-  c.fillRect(0, 0, w, h);
+    // 夜空
+    const sky = c.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#0d0a1e');
+    sky.addColorStop(0.42, '#1a1130');
+    sky.addColorStop(0.72, '#231438');
+    sky.addColorStop(1, '#08060f');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
 
-  // 月亮 + 光晕
-  const mx = w * 0.60, my = h * 0.105, mr = Math.max(14, h * 0.040);
-  const halo = c.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 5.2);
-  halo.addColorStop(0, 'rgba(255,244,214,.34)');
-  halo.addColorStop(0.35, 'rgba(210,190,255,.12)');
-  halo.addColorStop(1, 'rgba(120,110,200,0)');
-  c.fillStyle = halo;
-  c.beginPath(); c.arc(mx, my, mr * 5.2, 0, 6.2832); c.fill();
-  const moon = c.createRadialGradient(mx - mr * .3, my - mr * .35, mr * .2, mx, my, mr);
-  moon.addColorStop(0, '#fffdf2');
-  moon.addColorStop(1, '#e3d7b6');
-  c.fillStyle = moon;
-  c.beginPath(); c.arc(mx, my, mr, 0, 6.2832); c.fill();
+    // 月亮 + 光晕
+    const mx = w * 0.60, my = h * 0.105, mr = Math.max(14, h * 0.040);
+    const halo = c.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 5.2);
+    halo.addColorStop(0, 'rgba(255,244,214,.34)');
+    halo.addColorStop(0.35, 'rgba(210,190,255,.12)');
+    halo.addColorStop(1, 'rgba(120,110,200,0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(mx, my, mr * 5.2, 0, 6.2832); c.fill();
+    const moon = c.createRadialGradient(mx - mr * .3, my - mr * .35, mr * .2, mx, my, mr);
+    moon.addColorStop(0, '#fffdf2');
+    moon.addColorStop(1, '#e3d7b6');
+    c.fillStyle = moon;
+    c.beginPath(); c.arc(mx, my, mr, 0, 6.2832); c.fill();
 
-  // 概率哈希，保证每次画出来的城市一样
-  const hsh = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+    // 概率哈希，保证每次画出来的城市一样
+    const hsh = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 
-  // ---- 地平线（人物就站在这条线上） ----
-  const horizon = h * 0.77;
-  // 地平线后的天光
-  const hz = c.createLinearGradient(0, horizon - h * 0.20, 0, horizon);
-  hz.addColorStop(0, 'rgba(120,110,210,0)');
-  hz.addColorStop(0.6, 'rgba(130,110,220,.16)');
-  hz.addColorStop(1, 'rgba(170,150,255,.28)');
-  c.fillStyle = hz;
-  c.fillRect(0, horizon - h * 0.20, w, h * 0.20);
+    // ---- 地平线（人物就站在这条线上） ----
+    const horizon = h * 0.77;
+    // 地平线后的天光
+    const hz = c.createLinearGradient(0, horizon - h * 0.20, 0, horizon);
+    hz.addColorStop(0, 'rgba(120,110,210,0)');
+    hz.addColorStop(0.6, 'rgba(130,110,220,.16)');
+    hz.addColorStop(1, 'rgba(170,150,255,.28)');
+    c.fillStyle = hz;
+    c.fillRect(0, horizon - h * 0.20, w, h * 0.20);
 
-  // ---- 楼群：全部立在水平线上，只是远近不同 ----
-  const layers = [
-    { base: horizon + h * 0.005, col: '#1d1738', win: 'rgba(150,190,255,.18)', gap: 52, hMin: .07, hMax: .20 },
-    { base: horizon + h * 0.012, col: '#151129', win: 'rgba(255,214,150,.22)', gap: 66, hMin: .09, hMax: .26 },
-    { base: horizon + h * 0.020, col: '#0b0916', win: 'rgba(160,210,255,.26)', gap: 84, hMin: .11, hMax: .32 }
-  ];
-  layers.forEach((L, li) => {
-    const baseY = L.base;
-    let x = -40;
-    let i = 0;
-    while (x < w + 40) {
-      const bw = L.gap * (0.7 + hsh(i, li + 3) * 0.8);
-      const bh = h * (L.hMin + hsh(i, li + 7) * (L.hMax - L.hMin));
-      c.fillStyle = L.col;
-      c.fillRect(x, baseY - bh, bw, bh);
-      if (hsh(i, li + 11) > 0.78) c.fillRect(x + bw * 0.5 - 1, baseY - bh - h * 0.03, 2, h * 0.03);
-      c.fillStyle = L.win;
-      const cols = Math.max(1, Math.floor(bw / 11));
-      const rows = Math.max(1, Math.floor(bh / 13));
-      for (let cx2 = 0; cx2 < cols; cx2++) {
-        for (let ry = 0; ry < rows; ry++) {
-          if (hsh(i * 13 + cx2 * 7 + ry * 3, li + 17) > 0.72) {
-            c.fillRect(x + 4 + cx2 * 11, baseY - bh + 6 + ry * 13, 4, 5);
+    // ---- 楼群：全部立在水平线上，只是远近不同 ----
+    const layers = [
+      { base: horizon + h * 0.005, col: '#1d1738', win: 'rgba(150,190,255,.18)', gap: 52, hMin: .07, hMax: .20 },
+      { base: horizon + h * 0.012, col: '#151129', win: 'rgba(255,214,150,.22)', gap: 66, hMin: .09, hMax: .26 },
+      { base: horizon + h * 0.020, col: '#0b0916', win: 'rgba(160,210,255,.26)', gap: 84, hMin: .11, hMax: .32 }
+    ];
+    layers.forEach((L, li) => {
+      const baseY = L.base;
+      let x = -40;
+      let i = 0;
+      while (x < w + 40) {
+        const bw = L.gap * (0.7 + hsh(i, li + 3) * 0.8);
+        const bh = h * (L.hMin + hsh(i, li + 7) * (L.hMax - L.hMin));
+        c.fillStyle = L.col;
+        c.fillRect(x, baseY - bh, bw, bh);
+        if (hsh(i, li + 11) > 0.78) c.fillRect(x + bw * 0.5 - 1, baseY - bh - h * 0.03, 2, h * 0.03);
+        c.fillStyle = L.win;
+        const cols = Math.max(1, Math.floor(bw / 11));
+        const rows = Math.max(1, Math.floor(bh / 13));
+        for (let cx2 = 0; cx2 < cols; cx2++) {
+          for (let ry = 0; ry < rows; ry++) {
+            if (hsh(i * 13 + cx2 * 7 + ry * 3, li + 17) > 0.72) {
+              c.fillRect(x + 4 + cx2 * 11, baseY - bh + 6 + ry * 13, 4, 5);
+            }
           }
         }
+        x += bw + L.gap * 0.28;
+        i++;
       }
-      x += bw + L.gap * 0.28;
-      i++;
+    });
+
+    // ---- 地面：从地平线往前的广场 ----
+    const gnd = c.createLinearGradient(0, horizon, 0, h);
+    gnd.addColorStop(0, '#241a3c');
+    gnd.addColorStop(0.25, '#181129');
+    gnd.addColorStop(1, '#0a0812');
+    c.fillStyle = gnd;
+    c.fillRect(0, horizon, w, h - horizon);
+
+    // 地平线的一道亮边
+    const edge = c.createLinearGradient(0, 0, w, 0);
+    edge.addColorStop(0, 'rgba(150,140,255,0)');
+    edge.addColorStop(0.45, 'rgba(170,160,255,.45)');
+    edge.addColorStop(0.72, 'rgba(190,170,255,.30)');
+    edge.addColorStop(1, 'rgba(150,140,255,0)');
+    c.fillStyle = edge;
+    c.fillRect(0, horizon - 1.5, w, 3);
+
+    // 地面上的光斑（远处密、近处疏，做出透视）
+    for (let i = 0; i < 26; i++) {
+      const t2 = hsh(i, 41);                       // 0 = 远处, 1 = 近处
+      const gy = horizon + (h - horizon) * (0.08 + t2 * 0.86);
+      const gx = hsh(i, 43) * w;
+      const rr = (3 + t2 * 26) * (0.6 + hsh(i, 47) * 0.8);
+      const gl = c.createRadialGradient(gx, gy, 0, gx, gy, rr);
+      const warm = hsh(i, 53) > 0.5;
+      gl.addColorStop(0, warm ? 'rgba(255,214,150,.16)' : 'rgba(150,190,255,.16)');
+      gl.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = gl;
+      c.beginPath(); c.ellipse(gx, gy, rr, rr * 0.5, 0, 0, 6.2832); c.fill();
     }
+
+    // 地面上的透视网格（很淡，只用来托住画面）
+    c.save();
+    c.strokeStyle = 'rgba(140,130,230,.10)';
+    c.lineWidth = 1;
+    for (let i = 1; i <= 6; i++) {
+      const t2 = i / 6;
+      const yy = horizon + Math.pow(t2, 1.7) * (h - horizon);
+      c.beginPath(); c.moveTo(0, yy); c.lineTo(w, yy); c.stroke();
+    }
+    for (let i = -6; i <= 6; i++) {
+      c.beginPath();
+      c.moveTo(w / 2 + i * w * 0.055, horizon);
+      c.lineTo(w / 2 + i * w * 0.26, h);
+      c.stroke();
+    }
+    c.restore();
+
+    // 底部压暗，保证按钮读得清
+    const fog = c.createLinearGradient(0, h * 0.80, 0, h);
+    fog.addColorStop(0, 'rgba(8,6,14,0)');
+    fog.addColorStop(1, 'rgba(6,5,12,.88)');
+    c.fillStyle = fog;
+    c.fillRect(0, h * 0.80, w, h * 0.20);
+
+    // 整体压一层冷紫，和游戏夜景统一
+    const tint = c.createLinearGradient(0, 0, w, h);
+    tint.addColorStop(0, 'rgba(40,60,140,.16)');
+    tint.addColorStop(0.5, 'rgba(60,40,120,.06)');
+    tint.addColorStop(1, 'rgba(80,30,90,.14)');
+    c.fillStyle = tint;
+    c.fillRect(0, 0, w, h);
   });
-
-  // ---- 地面：从地平线往前的广场 ----
-  const gnd = c.createLinearGradient(0, horizon, 0, h);
-  gnd.addColorStop(0, '#241a3c');
-  gnd.addColorStop(0.25, '#181129');
-  gnd.addColorStop(1, '#0a0812');
-  c.fillStyle = gnd;
-  c.fillRect(0, horizon, w, h - horizon);
-
-  // 地平线的一道亮边
-  const edge = c.createLinearGradient(0, 0, w, 0);
-  edge.addColorStop(0, 'rgba(150,140,255,0)');
-  edge.addColorStop(0.45, 'rgba(170,160,255,.45)');
-  edge.addColorStop(0.72, 'rgba(190,170,255,.30)');
-  edge.addColorStop(1, 'rgba(150,140,255,0)');
-  c.fillStyle = edge;
-  c.fillRect(0, horizon - 1.5, w, 3);
-
-  // 地面上的光斑（远处密、近处疏，做出透视）
-  for (let i = 0; i < 26; i++) {
-    const t2 = hsh(i, 41);                       // 0 = 远处, 1 = 近处
-    const gy = horizon + (h - horizon) * (0.08 + t2 * 0.86);
-    const gx = hsh(i, 43) * w;
-    const rr = (3 + t2 * 26) * (0.6 + hsh(i, 47) * 0.8);
-    const gl = c.createRadialGradient(gx, gy, 0, gx, gy, rr);
-    const warm = hsh(i, 53) > 0.5;
-    gl.addColorStop(0, warm ? 'rgba(255,214,150,.16)' : 'rgba(150,190,255,.16)');
-    gl.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = gl;
-    c.beginPath(); c.ellipse(gx, gy, rr, rr * 0.5, 0, 0, 6.2832); c.fill();
-  }
-
-  // 地面上的透视网格（很淡，只用来托住画面）
-  c.save();
-  c.strokeStyle = 'rgba(140,130,230,.10)';
-  c.lineWidth = 1;
-  for (let i = 1; i <= 6; i++) {
-    const t2 = i / 6;
-    const yy = horizon + Math.pow(t2, 1.7) * (h - horizon);
-    c.beginPath(); c.moveTo(0, yy); c.lineTo(w, yy); c.stroke();
-  }
-  for (let i = -6; i <= 6; i++) {
-    c.beginPath();
-    c.moveTo(w / 2 + i * w * 0.055, horizon);
-    c.lineTo(w / 2 + i * w * 0.26, h);
-    c.stroke();
-  }
-  c.restore();
-
-  // 底部压暗，保证按钮读得清
-  const fog = c.createLinearGradient(0, h * 0.80, 0, h);
-  fog.addColorStop(0, 'rgba(8,6,14,0)');
-  fog.addColorStop(1, 'rgba(6,5,12,.88)');
-  c.fillStyle = fog;
-  c.fillRect(0, h * 0.80, w, h * 0.20);
-
-  // 整体压一层冷紫，和游戏夜景统一
-  const tint = c.createLinearGradient(0, 0, w, h);
-  tint.addColorStop(0, 'rgba(40,60,140,.16)');
-  tint.addColorStop(0.5, 'rgba(60,40,120,.06)');
-  tint.addColorStop(1, 'rgba(80,30,90,.14)');
-  c.fillStyle = tint;
-  c.fillRect(0, 0, w, h);
 }
 function selLoop() {
   if (getComputedStyle(document.getElementById('selActor')).display==='none') return;
@@ -49220,10 +49228,11 @@ async function scEnsureAssets(avoid, character, skin) {
 /* ---------- 把卡画到页面上的 canvas（不再导出文件，玩家自己截屏） ---------- */
 function drawShareBoard(cvs, assets, cardData) {
   if (!cvs || !cardData) return;
-  const c = cvs.getContext('2d');
-  c.clearRect(0, 0, SCARD.w, SCARD.h);
-  if (cardData.brawlCard) drawBrawlCard(c, assets, cardData);
-  else drawShareCard(c, assets, cardData);
+  renderer.ui.paint(cvs,c=>{
+    c.clearRect(0, 0, SCARD.w, SCARD.h);
+    if (cardData.brawlCard) drawBrawlCard(c, assets, cardData);
+    else drawShareCard(c, assets, cardData);
+  });
 }
 
 /* ---------- 面板 ---------- */
@@ -53945,50 +53954,51 @@ function brawlSyncStageUI() {
 }
 function brawlDrawStageThumb(cv, stageId) {
   const w = cv.width, h = cv.height;
-  const c = cv.getContext('2d');
-  if (!c) return;
-  const drawOne = (id) => {
-    c.save();
-    c.scale(w / W, h / H);
-    if (id === 'shinjuku') {
-      const nb = window.BGS && window.BGS.night;
-      if (!nb || !nb.draw(c, 0)) { c.fillStyle = '#18102c'; c.fillRect(0, 0, W, H); }
-    } else if (!drawBrawlHyMapTo(c, id, 0, false)) {
-      c.fillStyle = '#18102c'; c.fillRect(0, 0, W, H);
+  renderer.ui.paint(cv,c=>{
+    if (!c) return;
+    const drawOne = (id) => {
+      c.save();
+      c.scale(w / W, h / H);
+      if (id === 'shinjuku') {
+        const nb = window.BGS && window.BGS.night;
+        if (!nb || !nb.draw(c, 0)) { c.fillStyle = '#18102c'; c.fillRect(0, 0, W, H); }
+      } else if (!drawBrawlHyMapTo(c, id, 0, false)) {
+        c.fillStyle = '#18102c'; c.fillRect(0, 0, W, H);
+      }
+      c.restore();
+    };
+    if (stageId !== 'random') {
+      drawOne(stageId);
+      return;
     }
-    c.restore();
-  };
-  if (stageId !== 'random') {
-    drawOne(stageId);
-    return;
-  }
-  // 随机地图卡片：三张真实地图斜切三联拼贴
-  const ids = BRAWL_STAGE_IDS;
-  const cuts = [
-    [[0, 0], [w * 0.40, 0], [w * 0.28, h], [0, h]],
-    [[w * 0.40, 0], [w * 0.72, 0], [w * 0.60, h], [w * 0.28, h]],
-    [[w * 0.72, 0], [w, 0], [w, h], [w * 0.60, h]],
-  ];
-  for (let i = 0; i < ids.length; i++) {
+    // 随机地图卡片：三张真实地图斜切三联拼贴
+    const ids = BRAWL_STAGE_IDS;
+    const cuts = [
+      [[0, 0], [w * 0.40, 0], [w * 0.28, h], [0, h]],
+      [[w * 0.40, 0], [w * 0.72, 0], [w * 0.60, h], [w * 0.28, h]],
+      [[w * 0.72, 0], [w, 0], [w, h], [w * 0.60, h]],
+    ];
+    for (let i = 0; i < ids.length; i++) {
+      c.save();
+      c.beginPath();
+      cuts[i].forEach((pt, j) => (j ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])));
+      c.closePath();
+      c.clip();
+      drawOne(ids[i]);
+      c.restore();
+    }
+    // 分隔斜线 + 暗幕 + 金色 ?
     c.save();
+    c.strokeStyle = 'rgba(255,215,106,.75)';
+    c.lineWidth = 1.6;
     c.beginPath();
-    cuts[i].forEach((pt, j) => (j ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])));
-    c.closePath();
-    c.clip();
-    drawOne(ids[i]);
+    c.moveTo(w * 0.40, 0); c.lineTo(w * 0.28, h);
+    c.moveTo(w * 0.72, 0); c.lineTo(w * 0.60, h);
+    c.stroke();
+    c.fillStyle = 'rgba(8,5,18,.34)';
+    c.fillRect(0, 0, w, h);
     c.restore();
-  }
-  // 分隔斜线 + 暗幕 + 金色 ?
-  c.save();
-  c.strokeStyle = 'rgba(255,215,106,.75)';
-  c.lineWidth = 1.6;
-  c.beginPath();
-  c.moveTo(w * 0.40, 0); c.lineTo(w * 0.28, h);
-  c.moveTo(w * 0.72, 0); c.lineTo(w * 0.60, h);
-  c.stroke();
-  c.fillStyle = 'rgba(8,5,18,.34)';
-  c.fillRect(0, 0, w, h);
-  c.restore();
+  });
 }
 function brawlRenderStageModal() {
   const grid = document.getElementById('bwStageGrid');

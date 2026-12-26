@@ -93,7 +93,9 @@ function display(name){const i=badge(name);return i?'「'+names[i]+'」'+name.sl
 function sideTitle(side){return side===ROOM.side?equipped():badge(ROOM.peerNick)}
 function plain(name){return badge(name)?name.slice(1):name}
 const active=new Set(),reduced=matchMedia('(prefers-reduced-motion: reduce)');let titleRAF=0;
-function renderTitle(el,t,mode){const c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);TitleArt.draw(c,el.titleID,t,el.width,el.height,mode)}
+function renderTitle(el,t,mode){
+  renderer.ui.paint(el,c=>{c.clearRect(0,0,el.width,el.height);TitleArt.draw(c,el.titleID,t,el.width,el.height,mode)});
+}
 function tickTitles(now){
   titleRAF=0;active.forEach(el=>{
     if(!el.isConnected){active.delete(el);observer.unobserve(el);return}
@@ -318,7 +320,8 @@ refreshMarks();syncNickView();
 // 开场只拍一次背景，镜头运动和碎字都在独立画布中完成。
 const film=document.createElement('dialog');film.id='dc-film';film.setAttribute('aria-label','时机已至');
 film.innerHTML='<canvas width="1280" height="720"></canvas><small>轻触画面开启音效</small><button type="button">跳过　»</button>';document.body.appendChild(film);
-const canvas=film.querySelector('canvas'),c=canvas.getContext('2d'),hint=film.querySelector('small');
+const canvas=film.querySelector('canvas'),hint=film.querySelector('small');
+let c=canvas.getContext('2d');
 const clamp01=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-clamp01(x),3);
 let raf=0,auto=false,scene,letter,last=-1,prevMusic=null,voice=null,resume=false,completed=false,afterFilm=null;
 let introPending=false;
@@ -570,7 +573,7 @@ function draw(s){
 }
 function tick(){if(!playing||!voice)return;if(NETG.on||ROOM.channel)return end();
   const t=voice.currentTime;
-  try{if(t!==last){fxStream(()=>draw(t));last=t;canvas.dataset.time=t.toFixed(3)}raf=requestAnimationFrame(tick)}catch(e){console.error(e);end()}}
+  try{if(t!==last){fxStream(()=>renderer.ui.paint(canvas,target=>{c=target;draw(t)}));last=t;canvas.dataset.time=t.toFixed(3)}raf=requestAnimationFrame(tick)}catch(e){console.error(e);end()}}
 function play(first){
   if(!window.abyssReleased())return;
   if(playing||NETG.on||ROOM.channel)return;
@@ -579,7 +582,7 @@ function play(first){
   if(bgmAudio&&!bgmAudio.paused){prevMusic=bgmAudio;prevMusic.pause();}
   show(film);hint.hidden=true;
   try{
-    scene=document.createElement('canvas');scene.width=960;scene.height=540;const sc=scene.getContext('2d');
+    scene=document.createElement('canvas');scene.width=960;scene.height=540;scene.renderVersion=1;const sc=scene.getContext('2d');
     sc.fillStyle='#171029';sc.fillRect(0,0,960,540);if(window.BGS&&BGS.night)fxStream(()=>BGS.night.draw(sc,0));
     showOmenFx(['时','机','未','至']);clearTimeout(showOmenFx._t);letter=$('#omenFx');film.appendChild(letter);
     const v=voice=new Audio();film.appendChild(v);v.volume=clamp01(settings.sfx);v.muted=!v.volume;

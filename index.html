@@ -476,6 +476,14 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
      显式给它 z-index:0，保证主界面 / 面板永远画在它上面。 */
   /* 战场画布：长按不弹「选择 / 存储图片」浮层、也不被手势接管 ——
      领域对抗要靠「按住屏幕」来注入，iOS 上这些系统手势会把 touch 打断，导致按住失效 */
+  canvas.gpu-picture {
+    position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover;
+    background:transparent; border:none; box-shadow:none; border-radius:0; pointer-events:none;
+  }
+  canvas.gpu-picture[hidden] { display:none; }
+  .hy-cg canvas.gpu-picture { position:relative; transition:transform 9s cubic-bezier(.25,.55,.3,1); }
+  .hy-cg.on canvas.gpu-picture { transform:scale(1.055); }
+  .hy-cg canvas.gpu-picture:not([hidden]) + img { display:none; }
   #gpuCanvas { position:absolute; left:0; top:0; z-index:0; pointer-events:none; }
   #gpuCanvas[hidden] { display:none; }
   #cv {
@@ -4752,6 +4760,7 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
 <script src="render/skeleton.js"></script>
 <script src="render/effects.js"></script>
 <script src="render/capture.js"></script>
+<script src="render/ui.js"></script>
 <script src="render/renderer.js"></script>
 <script src="mahoraga-model.js?v=7"></script>
 <script src="rika-model.js?v=2"></script>

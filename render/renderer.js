@@ -5,6 +5,7 @@
       this.canvas=canvas;
       this.fallback=canvas.getContext('2d');
       this.mode='canvas';
+      this.ui=new R.UIRenderer(this);
       this.output=document.createElement('canvas');
       this.output.id='gpuCanvas';
       this.output.hidden=true;
@@ -22,6 +23,7 @@
       this.redraw=()=>{};
     }
     init(mode) {
+      this.ui.dispose();
       this.mode=mode;
       this.error=null;
       if (this.device) this.device.dispose();
@@ -29,7 +31,7 @@
       this.output.hidden=true;
       if (mode==='canvas') return;
       try {
-        const gl=this.output.getContext('webgl2',{alpha:false,stencil:true,antialias:false,preserveDrawingBuffer:true});
+        const gl=this.output.getContext('webgl2',{alpha:true,stencil:true,antialias:false,preserveDrawingBuffer:true});
         if (!gl || gl.isContextLost() || !gl.getContextAttributes().stencil) throw Error('WebGL 2 unavailable');
         const debug=gl.getExtension('WEBGL_debug_renderer_info');
         this.hardware=gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
@@ -39,9 +41,11 @@
         this.device=new R.Device(gl);
         this.scene=new R.SceneRenderer(this.device);
         this.resize();
+        for (const id of ['titleScreen','chapterSel']) this.ui.picture(document.getElementById(id),'bg/title.jpg');
       } catch(error) { this.fallBack(error.message); }
     }
     fallBack(reason) {
+      this.ui.dispose();
       this.error=reason;
       this.output.hidden=true;
       if (this.device && !this.device.gl.isContextLost()) this.device.dispose();

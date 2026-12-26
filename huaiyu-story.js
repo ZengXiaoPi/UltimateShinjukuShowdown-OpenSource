@@ -2983,6 +2983,7 @@ var __HY_CSS = `
       if (photoEl.getAttribute('data-src') !== bg) {
         photoEl.style.backgroundImage = 'url("' + bg + '")';
         photoEl.setAttribute('data-src', bg);
+        renderer.ui.picture(photoEl,bg);
       }
       sceneEl.classList.add('has-photo');
     } else {
@@ -2998,6 +2999,7 @@ var __HY_CSS = `
       if (cgImg.getAttribute('src') !== src) {
         cgImg.classList.remove('kb');
         cgImg.src = src;
+        renderer.ui.picture(cgEl,src);
         void cgImg.offsetWidth;          // 强制重排，让推近动画从头开始
       }
       cgEl.classList.add('on');
@@ -3925,12 +3927,13 @@ var __HY_CSS = `
     if (!previewMap || previewMap.id!==base.id) previewMap=Object.assign({},base,{platforms:[]});
     var map=previewMap;
     var s = SW / HM.HY.W;                     // 1440 → 960
-    mapCtx.setTransform(1, 0, 0, 1, 0, 0);
-    mapCtx.clearRect(0, 0, SW, SH);
-    mapCtx.save();
-    mapCtx.scale(s, s);
-    HM.drawScene(mapCtx, map, { x: 0, y: 0 }, mapT, { w: HM.HY.W, h: HM.HY.H, cacheStatic:true });
-    mapCtx.restore();
+    renderer.ui.paint(mapCv,function(c){
+      c.clearRect(0,0,SW,SH);
+      c.save();
+      c.scale(s,s);
+      HM.drawScene(c,map,{x:0,y:0},mapT,{w:HM.HY.W,h:HM.HY.H,cacheStatic:true});
+      c.restore();
+    });
     mapCv.classList.add('on');
     return true;
   }
