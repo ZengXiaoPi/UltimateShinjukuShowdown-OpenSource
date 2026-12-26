@@ -12840,7 +12840,7 @@ function burst(x, y, n, color, spd, life) {
     const p = burstPool.pop() || { burstOnly:true };
     p.x=x; p.y=y; p.vx=Math.cos(a)*s; p.vy=Math.sin(a)*s-1;
     p.t=0; p.life=life||rand(20,45); p.color=color; p.size=rand(2,5);
-    p.cast=null; p.gojoBurst=null;
+    p.cast=null; p.gojoBurst=null; p.startX=x; p.startY=y; p.startVy=p.vy;
     particles.push(p);
   }
 }
@@ -24485,6 +24485,7 @@ function paintYukiDebris(c,W,H,G,X,foeX,t,overload=0) {
   }
   function lens(x,y,r,p,t,tilt){
     glow(x,y,r*3,hexA(p[3],136/255));
+    if (c.device) c.submit([x-3*r,y-3*r,6*r,6*r],'rgba(255,255,255,.16)',[13,0,0,0],null,undefined,[x,y,r,t]);
     for(let i=0;i<13;i++){
       ellipse(x,y-6,r+i*4,r*.85+i*3,hexA(p[i%4===0?2:3],114/255),i%4===0?2:1,tilt,Math.PI,Math.PI*2);
     }
@@ -24530,8 +24531,9 @@ function paintYukiDebris(c,W,H,G,X,foeX,t,overload=0) {
       const a=i*2.399+(1-k)*2.8;
       const x=598+Math.cos(a)*(151+k*565),y=169+Math.sin(a)*(105+k*203);
       if(y>G-47 && (Math.abs(x-X)<80 || Math.abs(x-foeX)<80))continue;
-      const s=3+(i%6)*2+k*14;
+      const size=3+(i%6)*2+k*14, s=c.device?16:size;
       c.save();c.translate(x,y);c.rotate(a+t*.27);
+      if(c.device)c.scale(size/s,size/s);
       path([[-s,0],[-s*.33,-s*.67],[s*.7,-s*.42],[s,s*.21],[0,s*.76]],'#492f49',hexA(p[2],156/255));
       path([[-s,0],[-s*.33,-s*.67],[0,0],[0,s*.76]],'#2a2035');
       c.restore();
@@ -24545,6 +24547,11 @@ function paintYukiDebris(c,W,H,G,X,foeX,t,overload=0) {
 let yukiCache={};
 function drawYukiSky(d) {
   if(d.t<=0 || d.t>=d.dur) return;
+  if (ctx.device) {
+    const foe=brawl()?foeOfF(d.owner):sukuna;
+    const x=d.cx==null?d.owner.x:d.cx,y=d.cy==null?d.owner.y-d.owner.h*.55:d.cy;
+    return domainReveal(d,x,y,()=>paintYukiDebris(ctx,W,H,GROUND,d.owner.x,foe?foe.x:W*.69,d.t/60));
+  }
   if(!yukiDebrisCanvas) yukiDebrisCanvas=document.createElement('canvas');
   const scale=Math.min(cv.width/W,FX_LOW?.6:1);
   const width=Math.round(W*scale),height=Math.round(H*scale);
@@ -37005,6 +37012,7 @@ function whiteRift(at, amount){
     [.55,'rgba(33,75,133,0.172549)'],[.74,'rgba(15,55,101,0.133333)'],[1,'rgba(8,13,26,0)']]);
     } finally { c=target; }
   }
+  riftBase.renderVersion=1;
   c.drawImage(riftBase,0,0);
   c.save();c.translate(x,y);
   c.globalCompositeOperation='screen';
@@ -37016,7 +37024,8 @@ function whiteRift(at, amount){
     glow(Math.cos(drift)*distance,Math.sin(drift)*distance,size,[[0,color],[1,'rgba(30,54,84,0)']]);
   }
   // Layer tapered streams around the throat, with a dark gap on the lower right.
-  for(let i=0;i<110;i++){
+  if (c.device) c.submit([-255,-255,510,510],'rgba(255,255,255,.54)',[7,0,0,0],null,undefined,[0,0,at,0]);
+  else for(let i=0;i<110;i++){
     const star=stars[i], angle=star.a+at*(.09+star.v);
     const radius=core-8+star.p*r*.70;
     const length=.32+star.z*.97;
@@ -37072,6 +37081,9 @@ function drawVoidPigment(x,y,at,amount,angle,width,length,opacity,withParticles=
   c.save();c.translate(x,y);c.rotate(angle);c.scale(1,width);
   const start=-length/2;
   const front=start+length*ease(amount);
+  c.globalAlpha=.94*opacity*Math.min(1,amount*2.7);
+  if(c.device) c.submit([start,-92,front-start,184],null,[12,0,0,0],null,undefined,[at,0,0,0]);
+  else {
   const edge=(px,side)=>side*(41+14*Math.sin(px*.029+at*1.1+side)
     +9*Math.sin(px*.086-at*1.4)+5*Math.sin(px*.31+side))+17*Math.sin(px*.013+at*.9);
   c.beginPath();
@@ -37089,6 +37101,7 @@ function drawVoidPigment(x,y,at,amount,angle,width,length,opacity,withParticles=
   pigment.addColorStop(0,'#dfe8f2');pigment.addColorStop(.4,'#f9faf3');
   pigment.addColorStop(.68,'#fffdf3');pigment.addColorStop(1,'#dae5f3');
   c.fillStyle=pigment;c.fill();
+  }
   if(!withParticles){c.restore();return;}
   for(let i=0;i<220;i++){
     const star=stars[i];
@@ -37128,6 +37141,15 @@ function paintScene(d){
   if(at<opening){radialOpening(at);return;}
   const amount=ease((at-opening-.48)/.94);
   if(remaining>=outro){whiteRift(at,amount);return;}
+  if (c.device) {
+    const parent=c;
+    const t=c.layer('void.close',W,H,b=>{
+      c=b;
+      try { whiteRift(at,amount*ease(remaining/outro)); } finally { c=parent; }
+    });
+    c.save(); c.globalAlpha*=ease(remaining/outro); c.drawImage(t,0,0,W,H); c.restore();
+    return;
+  }
   if(!closingLayer){
     closingLayer=document.createElement('canvas');
     closingLayer.width=W;closingLayer.height=H;
@@ -37142,6 +37164,17 @@ function paintScene(d){
 }
 function paint(d){
   c=ctx;
+  if (c.device) {
+    const main=c,width=Math.min(cv.width,W),height=Math.round(width*H/W);
+    const layer=c.layer('void',width,height,b=>{
+      c=b;
+      b.scale(width/W,height/H);
+      try { paintScene(d); } finally { c=main; }
+    });
+    main.drawImage(layer,0,0,W,H);
+    if (!FX_LOW) GameRender.EffectRenderer.bloom(main,layer,.5,.13);
+    return;
+  }
   const step=IS_TOUCH_DEVICE?4:2;
   const paintFrame=d.t<YUTA_DOM_IN ? Math.floor(d.t/step)*step :
     YUTA_DOM_IN+Math.floor((d.t-YUTA_DOM_IN)/step)*step;
@@ -38750,6 +38783,13 @@ function domainReveal(d, cx, cy, paint) {
   if (R >= diag) { paint(); return; }
 
   const width = Math.min(cv.width, FX_LOW ? 640 : W);
+  if (ctx.device) {
+    const main=ctx;
+    return GameRender.EffectRenderer.reveal(main,width,cx,cy,R,b=>{
+      ctx=b;
+      try { paint(); } finally { ctx=main; }
+    });
+  }
   const layer = revealLayer || (revealLayer = document.createElement('canvas'));
   const height = Math.round(width * H / W);
   if (layer.width !== width) { layer.width=width; layer.height=height; }
@@ -41599,6 +41639,7 @@ function drawEffects(hideDomains = false) {
     let a = 1 - p.t / p.life;
     if (p.shape === 'ball') a = Math.min(1, (p.life - p.t) / 16);   // 钢珠：落地阶段保持清晰
     ctx.globalAlpha = a < 0 ? 0 : a;
+    if (ctx.device && p.burstOnly) { GameRender.EffectRenderer.particle(ctx,p); continue; }
     if (p.shape === 'chip') { drawChipSprite(p.x, p.y, p.size * 0.62, p.color, (p.spin || 0.3) * p.t); continue; }
     if (p.shape === 'ball') { drawBallSprite(p.x, p.y, p.size); continue; }
     ctx.fillStyle = p.color;
@@ -44026,30 +44067,39 @@ function drawClashScene(c) {
   const winnerIndex = c.result > 0 ? 0 : 1;
   const sceneSize = Math.min(cv.width, low ? 576 : 800);
   const savedSeed = RNG_S;
-  const fresh = clashSceneSource !== c || clashSceneSize !== sceneSize;
+  const fresh = clashSceneSource !== c || clashSceneSize !== sceneSize ||
+    clashSceneLayers.some(t=>!t || t.dead || t.device!==ctx.device);
   try {
     for (let i = 0; i < 2; i++) {
       if (finish === 1 && i !== winnerIndex) continue;
       const sceneTick = low && c.resolved ? -2 : Math.floor((age + i * interval / 2) / interval);
       if (!fresh && clashSceneTicks[i] === sceneTick) continue;
-      let layer = clashSceneLayers[i];
-      if (!layer) layer = clashSceneLayers[i] = document.createElement('canvas');
-      const width = sceneSize, height = Math.round(width * H / W);
-      if (layer.width !== width || layer.height !== height) { layer.width = width; layer.height = height; }
-      const main=ctx;
-      ctx=layer.getContext('2d');
-      ctx.save();
-      try {
-        ctx.setTransform(width/W,0,0,height/H,0,0);
-        ctx.clearRect(0,0,W,H);
-        drawBackground();
-        const boss = !versus && i === 1;
-        const won = c.resolved && (i === 0 ? c.result > 0 : c.result < 0);
-        const active = won && domains.find(d => d.clashSettled && !d.collapsing &&
-          (boss ? d.type === 'shrine' && !d.ryomen : d.owner === actors[i]));
-        clashSceneDomain(keys[i], actors[i], actors[1-i], clamp(age + 26, 1, 294), boss, active);
-        clashSceneTicks[i] = sceneTick;
-      } finally { ctx.restore(); ctx=main; }
+      const width=sceneSize,height=Math.round(width*H/W),main=ctx;
+      const draw=b=>{
+        ctx=b;
+        ctx.save();
+        try {
+          ctx.setTransform(width/W,0,0,height/H,0,0);
+          ctx.clearRect(0,0,W,H);
+          drawBackground();
+          const boss = !versus && i === 1;
+          const won = c.resolved && (i === 0 ? c.result > 0 : c.result < 0);
+          const active = won && domains.find(d => d.clashSettled && !d.collapsing &&
+            (boss ? d.type === 'shrine' && !d.ryomen : d.owner === actors[i]));
+          clashSceneDomain(keys[i], actors[i], actors[1-i], clamp(age + 26, 1, 294), boss, active);
+        } finally { ctx.restore(); ctx=main; }
+      };
+      if (main.device) {
+        const t=main.layer('clash'+i,width,height,draw);
+        t.device=main.device;
+        clashSceneLayers[i]=t;
+      } else {
+        let layer=clashSceneLayers[i];
+        if (!layer || layer.fbo) layer=clashSceneLayers[i]=document.createElement('canvas');
+        if (layer.width!==width || layer.height!==height) { layer.width=width; layer.height=height; }
+        draw(layer.getContext('2d'));
+      }
+      clashSceneTicks[i]=sceneTick;
     }
     clashSceneSource = c;
     clashSceneSize = sceneSize;
@@ -44084,12 +44134,15 @@ function paintClashScene(scene) {
       else ctx.lineTo(x, point.y);
     }
   }
-  ctx.drawImage(scene.layers[0], 0, 0, W, H);
-  ctx.save();
-  ctx.beginPath(); plot(0, false);
-  ctx.lineTo(W * 3, H); ctx.lineTo(W * 3, 0); ctx.closePath(); ctx.clip();
-  ctx.drawImage(scene.layers[1], 0, 0, W, H);
-  ctx.restore();
+  if (ctx.device) GameRender.EffectRenderer.clash(ctx,scene);
+  else {
+    ctx.drawImage(scene.layers[0], 0, 0, W, H);
+    ctx.save();
+    ctx.beginPath(); plot(0, false);
+    ctx.lineTo(W * 3, H); ctx.lineTo(W * 3, 0); ctx.closePath(); ctx.clip();
+    ctx.drawImage(scene.layers[1], 0, 0, W, H);
+    ctx.restore();
+  }
   if (scene.reveal <= 0) return;
   ctx.save();
   ctx.globalAlpha = scene.reveal;

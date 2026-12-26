@@ -147,8 +147,29 @@
       const style=clip?'#ffffff':stroke?this.strokeStyle:this.fillStyle;
       const [first,second]=this.commands;
       if (!explicit && !clip && typeof style==='string' && !this.getLineDash().length) {
+        if (stroke && first && this.commands.length>2 && this.commands.every(a=>a[0]==='moveTo'||a[0]==='lineTo')) {
+          let from;
+          for (const cmd of this.commands) {
+            if (from && cmd[0]==='lineTo') {
+              const dx=cmd[1]-from[1],dy=cmd[2]-from[2];
+              const mat=m.translate(from[1],from[2]).rotate(Math.atan2(dy,dx)*180/Math.PI);
+              this.submit([0,-this.lineWidth/2,Math.hypot(dx,dy),this.lineWidth],style,undefined,null,undefined,undefined,mat);
+            }
+            from=cmd;
+          }
+          return;
+        }
         if (first && this.commands.length===1) {
           const [op,x,y,r,s,a,b,e]=first;
+          if (stroke && (op==='arc'||op==='ellipse')) {
+            const circle=op==='arc',ry=circle?r:s,start=circle?s:b,end=circle?a:e;
+            const reverse=circle?b:first[8],k=this.lineWidth/2;
+            if (!circle && a) m.translateSelf(x,y).rotateSelf(a*180/Math.PI).translateSelf(-x,-y);
+            const span=(end-start)*(reverse?-1:1);
+            this.submit([x-r-k,y-ry-k,2*(r+k),2*(ry+k)],style,[10,k,0,0],null,undefined,
+              [reverse?end:start,span>=tau-.0001?tau:(span%tau+tau)%tau,r+k,ry+k],m);
+            return;
+          }
           if ((op==='arc' && Math.abs(a-s)>=tau-.0001) || (op==='ellipse' && Math.abs(e-b)>=tau-.0001)) {
             const ry=op==='arc'?r:s, k=stroke?this.lineWidth/2:0;
             if (op==='ellipse' && a) m.translateSelf(x,y).rotateSelf(a*180/Math.PI).translateSelf(-x,-y);

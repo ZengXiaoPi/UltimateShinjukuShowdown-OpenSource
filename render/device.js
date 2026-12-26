@@ -32,6 +32,7 @@
   const fragment=`
     precision highp float;
     uniform sampler2D tex;
+    uniform float crack[25];
     in vec2 uv, coord, point;
     flat in vec4 tint, mode, aux, bounds;
     out vec4 pixel;
@@ -63,6 +64,41 @@
         float v=sin(a*33.-r*.084+aux.z*4.)+sin(a*57.-r*.11+aux.z*7.);
         float f=(.52+.22*v)*smoothstep(79.,100.,r)*(1.-smoothstep(100.,250.,r));
         pixel*=vec4(vec3(.32,.58,.94)*f,f);
+      }
+      if(mode.x==9.) {
+        float i=clamp(point.y/22.5,0.,23.999);
+        float x=mix(crack[int(i)],crack[int(i)+1],fract(i));
+        if(point.x<x) discard;
+        pixel*=texture(tex,uv);
+      }
+      if(mode.x==10.) {
+        vec2 p=coord*2.-1.;
+        float angle=mod(atan(p.y,p.x)-aux.x+6.2831853,6.2831853);
+        if(angle>aux.y) discard;
+        float dist=(length(p)-1.)*length(normalize(p)*aux.zw);
+        pixel*=1.-smoothstep(mode.y-1.,mode.y,abs(dist+mode.y));
+      }
+      if(mode.x==11.) {
+        vec4 v=texture(tex,uv)*.4;
+        for(int i=1;i<=2;i++) {
+          vec2 o=float(i)*aux.xy;
+          v+=(texture(tex,uv+o)+texture(tex,uv-o))*(i==1?.22:.08);
+        }
+        pixel*=mode.y==0.?max(v-.62,0.):v;
+      }
+      if(mode.x==12.) {
+        float x=point.x, t=aux.x;
+        float a=9.*sin(x*.086-t*1.4)+17.*sin(x*.013+t*.9);
+        vec2 side=vec2(-1.,1.);
+        vec2 edge=side*(41.+14.*sin(x*.029+t*1.1+side)+5.*sin(x*.31+side))+a;
+        if(point.y<edge.x || point.y>edge.y) discard;
+        pixel*=vec4(mix(vec3(.99,.99,.96),vec3(.86,.90,.95),abs(point.y)/70.),1.);
+      }
+      if(mode.x==13.) {
+        vec2 p=(point-aux.xy)/aux.z;
+        float r=length(p),a=atan(p.y,p.x);
+        float warp=exp(-abs(r-1.)*3.)*(.65+.25*sin(a*5.+aux.w));
+        pixel*=vec4(.89,.32,.46,1.)*warp;
       }
       if(mode.z>0. && pixel.a<.5) discard;
     }`;
