@@ -476,6 +476,8 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
      显式给它 z-index:0，保证主界面 / 面板永远画在它上面。 */
   /* 战场画布：长按不弹「选择 / 存储图片」浮层、也不被手势接管 ——
      领域对抗要靠「按住屏幕」来注入，iOS 上这些系统手势会把 touch 打断，导致按住失效 */
+  #gpuCanvas { position:absolute; left:0; top:0; z-index:0; pointer-events:none; }
+  #gpuCanvas[hidden] { display:none; }
   #cv {
     position:relative; z-index:0;
     -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
@@ -4744,6 +4746,10 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
 <img id="mahoraga-reference" data-src="npc/mahoraga-reference.png?v=1" hidden alt="">
 <img id="rika-closed" data-src="npc/rika-closed.png?v=1" hidden alt="">
 <img id="rika-open" data-src="npc/rika-open.png?v=1" hidden alt="">
+<script src="render/resources.js"></script>
+<script src="render/device.js"></script>
+<script src="render/scene.js"></script>
+<script src="render/renderer.js"></script>
 <script src="mahoraga-model.js?v=7"></script>
 <script src="rika-model.js?v=2"></script>
 <script src="fx/agito.js?v=hip43"></script>

@@ -38,7 +38,7 @@ const MAHORAGA_MODEL = (() => {
     return typeof Path2D!=='undefined'&&im&&im.complete&&im.naturalWidth===1199&&im.naturalHeight===1312?im:null;
   }
   const paths=new Map();
-  function path(d){if(!paths.has(d))paths.set(d,new Path2D(d));return paths.get(d);}
+  function path(d){if(!paths.has(d))paths.set(d,GameRender.path(d));return paths.get(d);}
   const sword='M0 485L425 494L437 548L418 596L421 681L384 851L388 956H290L272 1128H0Z';
   // 腋下的暗面属于胸腹侧面；空手旋转时不能把这块阴影带走。
   const free='M779 509L1199 486V991L836 981L790 847L774 755L765 715L779 690L781 677L780 609Z';

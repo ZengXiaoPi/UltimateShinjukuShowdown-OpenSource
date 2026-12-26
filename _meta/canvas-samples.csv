@@ -1,0 +1,55 @@
+﻿批次,场景,模式,角色,采样结束时领域,主画布宽px,时长ms,render次数,render每秒,rAF间隔P95ms,rAF间隔大于25ms次数,长任务数,update平均ms,render平均ms,render耗时P95ms,布局次数,样式重算次数,TaskDuration秒,部分绘制函数单次均值ms
+bench,title,menu,,,800,2207.1,0,0.0,16.8,0,0,,,,0,0,0.028,
+bench,select,menu,,,800,2300.4,0,0.0,16.9,0,0,,,,0,139,0.051,
+bench,train,train,gojo,,800,3101.9,187,60.29,17.4,0,0,0.09,1.38,1.9,3,3,0.919,drawTrainHud=0.36 | drawPlayer=0.25 | drawBackground=0.04
+bench,void,train,gojo,void,800,3103.5,184,59.29,30.5,88,0,0.1,7,15.4,3,3,1.75,drawVoidDomain=5.75 | drawTrainHud=0.35 | drawPlayer=0.2
+bench,story,story,gojo,,800,6502.8,391,60.13,17.5,0,0,0.15,0.91,1.4,7,7,1.819,drawPlayer=0.26 | drawSukuna=0.16 | drawBackground=0.15
+bench,paused,menu,gojo,,800,2011.3,0,0.0,16.8,0,0,,,,0,0,0.066,
+bench,brawl,brawl,gojo,,800,4801.1,289,60.19,17.3,0,0,0.14,1.17,1.6,0,0,1.361,drawBrawlFoe=0.46 | drawPlayer=0.22 | drawBrawlHud=0.21 | drawBackground=0.11
+bench,jogo,train,jogo,jogo,800,3510.3,211,60.11,17.1,0,0,0.12,1.35,1.7,3,3,1.427,drawTrainHud=0.35 | drawJogoDomain=0.19 | drawPlayer=0.09 | drawBackground=0.03
+bench,megumi,train,megumi,megumi,800,3509.4,211,60.12,17.3,0,0,0.1,1.27,1.7,3,3,1.677,drawTrainHud=0.35 | drawPlayer=0.13 | drawMgDomain=0.07 | drawBackground=0.04
+bench,yuta,train,yuta,yuta,800,3509,211,60.13,17.2,0,0,0.09,1.43,2.1,3,3,1.785,drawTrainHud=0.35 | drawPlayer=0.22 | drawYutaDomain=0.15 | drawBackground=0.04
+bench,mahito,train,mahito,mahito,800,3510.7,211,60.1,17.3,0,0,0.12,1.45,2.2,3,3,1.402,drawTrainHud=0.36 | drawPlayer=0.29 | drawBackground=0.04 | drawMahitoDomain=0.02
+bench,ryomen,train,ryomen,shrine,800,3510.6,211,60.1,17.8,0,0,0.14,2.45,6.8,3,3,1.665,drawTrainHud=0.35 | drawShrineDomain=0.22 | drawPlayer=0.15 | drawBackground=0.04
+bench,gojo,train,gojo,void,800,3504.8,211,60.2,28.5,105,0,0.11,6.46,12.9,3,3,1.869,drawVoidDomain=5.18 | drawTrainHud=0.35 | drawPlayer=0.23
+more,dummy,train,gojo,,800,1805.1,109,60.38,17.2,0,0,0.13,1.6,2,2,2,0.581,drawDummy=0.64 | drawTrainHud=0.43 | drawPlayer=0.3 | drawBackground=0.05
+more,noOutline,train,gojo,,800,1807.6,109,60.3,17.5,0,0,0.11,1.46,2.3,2,2,0.541,drawDummy=0.61 | drawTrainHud=0.39 | drawPlayer=0.28 | drawBackground=0.04
+more,p2,brawl,gojo,,800,2211.3,133,60.15,17,0,0,0.11,1.21,1.5,0,0,0.605,drawBrawlFoe=0.48 | drawBrawlHud=0.27 | drawPlayer=0.23 | drawBackground=0.12
+more,p2NoOutline,brawl,gojo,,800,2209.1,133,60.21,17,0,0,0.09,1.22,1.6,0,0,0.6,drawBrawlFoe=0.49 | drawBrawlHud=0.26 | drawPlayer=0.24 | drawBackground=0.12
+more,hyPreview,menu,,,800,2308.3,0,0.0,17,0,0,,,,0,139,0.556,
+more,hyFight,brawl,gojo,,800,2807.4,169,60.2,17.3,0,0,0.17,1.42,2,3,3,1.561,drawBrawlFoe=0.65 | drawPlayer=0.22 | drawBrawlHud=0.15 | drawHyDuelMap=0.13
+more,hyLow,brawl,gojo,,800,2803.9,169,60.27,17.6,0,0,0.19,1.42,2,2,2,1.602,drawBrawlFoe=0.68 | drawPlayer=0.23 | drawBrawlHud=0.16 | drawBackground=0.15
+more,clash,story,gojo,,800,3104.9,182,58.62,31.3,43,0,0.08,5.39,15.3,3,3,1.971,drawClashScene=2.87 | drawVoidDomain=10.5 | drawPlayer=0.25 | drawUI=0.18
+more,highTrain,train,gojo,,1920,1704.1,103,60.44,17.3,0,0,0.12,1.7,2.2,2,2,1.345,drawDummy=0.98 | drawTrainHud=0.34 | drawPlayer=0.23 | drawBackground=0.04
+more,highVoid,train,gojo,void,1920,3214.4,143,44.49,29.5,66,0,0.1,9.37,14.7,4,4,3.237,drawVoidDomain=7.54 | drawDummy=0.98 | drawTrainHud=0.37 | drawPlayer=0.25
+more,midTrain,train,gojo,,1280,1708.1,103,60.3,17.9,0,0,0.12,1.66,2.3,2,2,0.898,drawDummy=0.84 | drawTrainHud=0.37 | drawPlayer=0.26 | drawBackground=0.06
+more,midVoid,train,gojo,void,1280,3218.4,192,59.66,27.3,66,0,0.12,7.09,13.8,4,4,2.608,drawVoidDomain=5.64 | drawDummy=0.7 | drawTrainHud=0.35 | drawPlayer=0.21
+more,lowTrain,train,gojo,,800,1709.6,103,60.25,17.2,0,0,0.1,1.31,1.7,2,2,0.469,drawDummy=0.58 | drawTrainHud=0.33 | drawPlayer=0.23 | drawBackground=0.04
+more,lowVoid,train,gojo,void,800,3223.3,192,59.57,29.7,91,0,0.12,6.87,17.4,4,4,1.84,drawVoidDomain=5.55 | drawDummy=0.55 | drawTrainHud=0.37 | drawPlayer=0.22
+extra,hakari,train,hakari,pachinko,800,2906.4,175,60.21,17.4,1,0,0.09,2.1,2.7,3,3,2.227,drawHakariCasino=0.69 | drawDummy=0.52 | drawTrainHud=0.31 | drawSlotMachine=0.23
+extra,yuji,train,yuji,yuji,800,2905.7,175,60.23,17.5,0,0,0.11,2.3,7,3,3,1.308,drawYujiStation=0.9 | drawDummy=0.57 | drawTrainHud=0.36 | drawPlayer=0.16
+extra,higuruma,train,higuruma,court,800,2904.9,175,60.24,17.3,0,0,0.09,2.42,7.8,3,3,1.188,drawCourt=1.24 | drawDummy=0.53 | drawTrainHud=0.33 | drawPlayer=0.15
+extra,yuki,train,yuki,yuki,800,2904.9,175,60.24,22.6,1,0,0.12,4.35,9.1,3,3,1.406,drawYukiSky=2.99 | drawDummy=0.57 | drawTrainHud=0.33 | drawPlayer=0.16
+extra,uraume,train,uraume,,800,2906.1,175,60.22,17.3,0,0,0.11,1.83,2.4,3,3,1.494,drawDummy=0.58 | drawTrainHud=0.3 | drawPlayer=0.13 | drawBackground=0.02
+extra,todo,train,todo,,800,2901.9,175,60.31,17,0,0,0.09,1.08,1.5,3,3,0.701,drawDummy=0.53 | drawTrainHud=0.27 | drawPlayer=0.16 | drawBackground=0.03
+extra,choso,train,choso,,800,2909.7,175,60.14,17.3,0,0,0.11,1.26,1.8,3,3,0.998,drawDummy=0.56 | drawTrainHud=0.3 | drawPlayer=0.15 | drawBackground=0.04
+extra,geto,train,geto,,800,2904.3,175,60.26,17,0,0,0.09,1.29,1.7,3,3,0.851,drawDummy=0.59 | drawTrainHud=0.32 | drawPlayer=0.23 | drawBackground=0.03
+extra,kashimo,train,kashimo,,800,2904.7,175,60.25,17.1,0,0,0.13,1.48,2,3,3,1.98,drawDummy=0.56 | drawTrainHud=0.36 | drawPlayer=0.21 | drawBackground=0.03
+extra,miwa,train,miwa,,800,2913.2,175,60.07,17,0,0,0.11,1.19,1.5,3,3,0.763,drawDummy=0.56 | drawTrainHud=0.29 | drawPlayer=0.15 | drawBackground=0.04
+extra,naoya,train,naoya,,800,2913.2,175,60.07,17.1,0,0,0.1,1.12,1.5,3,3,0.739,drawDummy=0.54 | drawTrainHud=0.27 | drawPlayer=0.17 | drawBackground=0.02
+extra,toji,train,toji,clash,800,2902.8,175,60.29,17.4,0,0,0.11,1.48,2,3,3,0.951,drawDummy=0.59 | drawTrainHud=0.35 | drawPlayer=0.3 | drawBackground=0.04
+extra,yuta,train,yuta,yuta,800,2906.3,175,60.21,17,0,0,0.06,2.08,7,3,3,1.354,drawYutaDomain=0.97 | drawDummy=0.5 | drawTrainHud=0.29 | drawPlayer=0.19
+final,lowyuki,train,yuki,yuki,800,2706.2,163,60.23,21.2,0,0,0.08,3.73,8.2,3,3,1.121,drawYukiSky=2.62 | drawDummy=0.49 | drawTrainHud=0.26 | drawPlayer=0.12
+final,lowhiguruma,train,higuruma,court,800,2708.3,163,60.19,17.1,0,0,0.11,2.41,7.3,3,3,1.115,drawCourt=1.21 | drawDummy=0.53 | drawTrainHud=0.34 | drawPlayer=0.15
+final,lowyuji,train,yuji,yuji,800,2706.2,163,60.23,18,0,0,0.1,2.36,6.5,3,3,1.207,drawYujiStation=0.93 | drawDummy=0.56 | drawTrainHud=0.37 | drawPlayer=0.16
+final,highyuki,train,yuki,yuki,1920,2700.9,112,41.47,31.3,53,0,0.1,6.54,12.3,3,3,2.748,drawYukiSky=4.87 | drawDummy=0.9 | drawTrainHud=0.32 | drawPlayer=0.14
+final,highhiguruma,train,higuruma,court,1920,2715.7,127,46.77,28.8,32,0,0.08,2.85,10.2,3,3,2.765,drawCourt=1.21 | drawDummy=0.97 | drawTrainHud=0.34 | drawPlayer=0.14
+final,highyuji,train,yuji,yuji,1920,2702.2,117,43.3,31.6,40,0,0.09,2.78,8.5,3,3,2.749,drawDummy=0.97 | drawYujiStation=0.86 | drawTrainHud=0.41 | drawPlayer=0.15
+final,rika,story,yuta,,800,3009.1,181,60.15,17.1,0,0,0.12,0.85,1.2,3,3,0.897,drawPlayer=0.27 | drawUI=0.18 | drawSukuna=0.15 | drawBackground=0.13
+final,noRika,story,yuta,,800,2005.7,121,60.33,17.3,0,0,0.23,1,1.4,2,2,0.634,drawPlayer=0.23 | drawUI=0.2 | drawSukuna=0.19 | drawBackground=0.17
+final,touchClash,story,gojo,,800,2600.9,157,60.36,26.3,18,0,0.06,2.24,10.5,2,2,1.06,drawClashScene=1.05 | drawVoidDomain=7.87 | drawPlayer=0.24 | drawSukuna=0.12
+final,touch4Story,story,gojo,,800,2323.1,138,59.4,19.4,1,0,0.37,2.71,3.7,3,3,2.153,drawPlayer=0.84 | drawBackground=0.57 | drawSukuna=0.52 | drawUI=0.38
+final,touch4Clash,story,gojo,,800,2642.7,78,29.52,69.6,39,18,0.14,15.9,51.2,2,2,2.746,drawClashScene=9.15 | drawVoidDomain=36.79 | drawPlayer=0.96 | drawSukuna=0.47
+final,touch4Train,train,gojo,,800,2104,118,56.08,20.9,1,0,0.29,4.78,6,2,2,2.102,drawDummy=2.33 | drawTrainHud=1.01 | drawPlayer=0.89 | drawBackground=0.13
+final,touch4Void,train,gojo,void,800,2502.7,61,24.37,62.3,33,32,0.31,27.62,48.7,2,2,2.547,drawVoidDomain=21.55 | drawDummy=2.71 | drawTrainHud=1.47 | drawPlayer=1.03
+final,touch4Yuta,train,yuta,,800,2717.9,130,47.83,24.5,5,0,0.36,5.09,6.6,3,3,2.746,drawDummy=2.4 | drawTrainHud=1.15 | drawPlayer=0.93 | drawRika=0.25

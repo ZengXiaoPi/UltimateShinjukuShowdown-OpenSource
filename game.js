@@ -2909,7 +2909,7 @@ const referencePaths = new Map();
 function referencePath(outline) {
   let path = referencePaths.get(outline);
   if (!path) {
-    path = new Path2D(outline);
+    path = GameRender.path(outline);
     if (referencePaths.size >= 512) referencePaths.delete(referencePaths.keys().next().value);
     referencePaths.set(outline, path);
   }
@@ -2918,7 +2918,7 @@ function referencePath(outline) {
 function drawYuji68Shape(c, color, outline) {
   let shape = YUJI68_LINES.get(outline);
   if (!shape) {
-    shape = new Path2D(outline);
+    shape = GameRender.path(outline);
     YUJI68_LINES.set(outline, shape);
   }
   c.fillStyle = color;
@@ -3572,7 +3572,7 @@ function drawGojoReference(c,ch,pose,armA,armB,legA,legB){
   }
   function hair(back,shadowOnly=false){
     c.save();
-    if(shadowOnly) c.clip(new Path2D(face));
+    if(shadowOnly) c.clip(GameRender.path(face));
     c.translate(470+(ch.gojoHairX||0)/.049,485+(ch.gojoHairY||0)/.049);
     c.scale((ch.gojoHairWidth==null?100:ch.gojoHairWidth)/100,(ch.gojoHairHeight==null?100:ch.gojoHairHeight)/100);
     c.translate(-470,-485);
@@ -3605,7 +3605,7 @@ function drawGojoReference(c,ch,pose,armA,armB,legA,legB){
       }
       paint(soft,GOJO_FRINGE_BASE);
       paint(silver,front);
-      c.save();c.clip(new Path2D(front));
+      c.save();c.clip(GameRender.path(front));
       c.fillStyle=mix(silver,lavender,.124);c.fillRect(90,40,380,570);
       c.restore();
       paint(mix(lavender,silver,.15),'M277 321Q316 261 383 235Q322 279 277 321ZM385 316L420 247 486 206Q426 262 385 316Z');
@@ -3617,7 +3617,7 @@ function drawGojoReference(c,ch,pose,armA,armB,legA,legB){
   const face=SHINJUKU_FACE;
   if(!toji)drawGojoEars(c,paint,skin,skinShadow);
   paint(skin,face);
-  if(!youth){c.save();c.clip(new Path2D(face));c.fillStyle=skinShadow;c.fillRect(220,275,250,453);c.restore();}
+  if(!youth){c.save();c.clip(GameRender.path(face));c.fillStyle=skinShadow;c.fillRect(220,275,250,453);c.restore();}
   hair(false,true);
   if(youth){
     paint('#23243b','M250 486L335 508 334 528 251 501ZM607 510L688 483 687 499 605 529ZM433 522Q470 504 507 522V539Q470 521 433 539Z');
@@ -3656,13 +3656,13 @@ function drawKashimoReference(c,ch,p){
       const twig='M497 190Q471 195 442 195Q474 208 503 207ZM546 172Q539 136 520 120Q547 128 561 155Q574 132 558 104Q591 124 574 163Z';
       for(const mirror of [false,true]){
         c.save();if(mirror){c.translate(1254,0);c.scale(-1,1);}
-        fill(mint,bun);c.save();c.clip(new Path2D(bun));fill('#508e6e',band);c.restore();fill(mint,twig);c.restore();
+        fill(mint,bun);c.save();c.clip(GameRender.path(bun));fill('#508e6e',band);c.restore();fill(mint,twig);c.restore();
       }
     }else{
       const fringe=(ch.gojoHairFringe==null?100:ch.gojoHairFringe)/100;
       c.translate(0,245);c.scale(1,fringe);c.translate(0,-245);
       fill(mint,frontHair);
-      c.save();c.clip(new Path2D(frontHair));
+      c.save();c.clip(GameRender.path(frontHair));
       fill(deep,'M438 232Q472 219 511 193L500 219ZM516 260L543 210 597 189ZM659 189L714 209 742 260ZM377 309Q419 312 465 277L439 319ZM789 277Q836 311 877 309L816 321ZM382 367Q446 344 487 305L467 351ZM767 305Q814 345 871 366L787 350ZM486 350L492 386 513 418H487ZM743 295L759 365 748 418 741 382Z');
       c.restore();
     }
@@ -3714,7 +3714,7 @@ function drawKashimoReference(c,ch,p){
   fill(dark,'M319 861L375 784 380 790 327 870ZM560 784L620 861 612 870 554 790ZM380 947L468 941 564 926 470 963ZM325 964L437 991H320ZM616 962L507 1000 623 995ZM320 1011L538 1042 378 1054 324 1040ZM379 1066L470 1082 563 1063 504 1094 471 1103 440 1095ZM604 1086L532 1152 471 1166 411 1148 468 1148 532 1131 619 1068ZM343 1100L392 1137 451 1148 386 1123ZM337 1127L391 1174 468 1198 470 1218 399 1194Z M598 1129L550 1196 471 1218 471 1198 535 1176Z');
   c.save();body.head();
   const face=SHINJUKU_FACE;
-  fill(skin,face);c.save();c.clip(new Path2D(face));c.fillStyle=mix(skin,'#bd7967',.18);c.fillRect(220,275,250,453);c.restore();
+  fill(skin,face);c.save();c.clip(GameRender.path(face));c.fillStyle=mix(skin,'#bd7967',.18);c.fillRect(220,275,250,453);c.restore();
   hair(false);
   c.restore();
   fill(dark,'M330 704Q469 689 610 704L620 763Q593 800 470 833Q351 806 320 763Z');
@@ -3792,13 +3792,13 @@ function drawHigurumaReference(c,ch,p){
   fill(ch.pin,'M683 608a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z');
   c.save();body.head();
   fill(skin,'M485 330Q505 280 562 253Q627 224 696 252Q750 271 769 330L783 382Q796 431 756 462Q722 520 627 533Q530 530 496 465Q459 445 468 394Z');
-  c.save();c.clip(new Path2D('M485 330Q505 280 562 253Q627 224 696 252Q750 271 769 330L783 382Q796 431 756 462Q722 520 627 533Q530 530 496 465Q459 445 468 394Z'));
+  c.save();c.clip(GameRender.path('M485 330Q505 280 562 253Q627 224 696 252Q750 271 769 330L783 382Q796 431 756 462Q722 520 627 533Q530 530 496 465Q459 445 468 394Z'));
   c.fillStyle=mix(skin,'#bd7967',.18);c.fillRect(450,223,177,312);c.restore();
   c.translate(627+(ch.gojoHairX||0)/.07007,310+(ch.gojoHairY||0)/.07007);
   c.scale((ch.gojoHairWidth==null?100:ch.gojoHairWidth)/100,(ch.gojoHairHeight==null?100:ch.gojoHairHeight)/100);
   if(ch.hairType==='higurumaSweep'){
     c.translate(0,-155);c.scale(1,(ch.gojoHairFringe==null?100:ch.gojoHairFringe)/100);c.translate(-627,-155);
-    fill(ch.hair,hair);c.save();c.clip(new Path2D(hair));
+    fill(ch.hair,hair);c.save();c.clip(GameRender.path(hair));
     fill(ch.hairDark,'M407 267L470 262Q536 225 589 261L509 286 464 334 502 309 480 451 436 436ZM560 265Q605 251 645 275L679 209 672 252 730 207 706 244 755 255 709 282 814 295 824 440 746 456 751 360 706 319 635 327 568 405 504 399Z');
     fill(mix(ch.hair,'#877468',.30),'M487 217L554 209 590 247 536 234ZM552 181H597L619 208 637 257 603 219ZM613 149L664 171 681 209 646 269 651 223 642 193ZM674 249L711 191Q737 188 769 209L728 212 704 224Z');
     c.restore();
@@ -3816,7 +3816,7 @@ function drawTojiShinjukuHair(c,ch,paint,back,shadowOnly){
   const front='M221 356Q267 272 321 213L277 229Q314 185 380 150Q429 125 464 114Q509 118 548 139L522 103Q578 117 598 163Q628 163 657 180Q694 221 736 311L699 284Q720 340 733 403L709 374L715 463L694 435L673 501L662 472L640 549L632 458L612 514Q598 462 582 397Q582 454 558 497L548 400Q528 483 508 516L507 432Q490 501 464 543L455 487L446 525L431 444L417 503Q410 452 414 400Q386 473 374 502L367 450L350 523L335 478L331 535L304 485L292 517L286 451L259 487L270 386L238 433L258 322Z';
   if(shadowOnly){c.translate(3,10);paint('rgba(130,84,70,.24)',front);return;}
   paint(ch.hair,front);
-  c.save();c.clip(new Path2D(front));
+  c.save();c.clip(GameRender.path(front));
   paint(mix(ch.hair,ch.hairDark,.52),'M216 344L274 305L262 385L309 337L293 440L337 350L324 496L285 550L213 525ZM645 286L700 344L756 317L759 555H622Q665 436 645 286Z');
   paint(ch.hairDark,'M505 181Q553 162 578 168L591 186L616 191L588 198L567 234L575 195Q544 181 505 181ZM384 261L343 325L326 470L332 327Z');
   paint(mix(ch.hair,'#808097',.28),'M322 275L367 204L427 176L402 216L435 209L392 247L396 223ZM384 322L475 228L459 281L426 326L431 289ZM493 298L520 266L504 312L492 331ZM603 245L631 286L634 267L652 328L624 299L621 312ZM649 214L679 232L696 257L667 247Z');
@@ -4693,7 +4693,7 @@ function drawSukunaTrueReference(c,ch,hipY,headY,lean,legA,legB,armA,armB,armC,a
   c.restore();
 }
 function drawUniformLegs(c,ch,pose,body,legA,legB,attacking){
-  const paint=(color,path)=>{c.fillStyle=color;c.fill(new Path2D(path));};
+  const paint=(color,path)=>{c.fillStyle=color;c.fill(GameRender.path(path));};
   const skinShadow=mix(ch.skin,'#bd7967',.18);
   const swim=ch.outfit==='gojoSwim',trousers=ch.lower;
   const skin=ch.outfit==='vesselUniform2'?ch.shoeColor:ch.skin;
@@ -4806,7 +4806,7 @@ function drawTenShadowsSukuna(c,ch,pose){
     c.scale(p.armW/tsBase.armW/chestS,p.armL/tsBase.armL/torsoS);
     if(side>0) c.scale(-1,1);
     c.translate(-502,-553);
-    const armPath=new Path2D('M432 553H504L510 632V854H432Z');
+    const armPath=GameRender.path('M432 553H504L510 632V854H432Z');
     c.save();
     c.clip(armPath);
     c.fillStyle=armSkin;
@@ -4922,7 +4922,7 @@ function drawTenShadowsSukuna(c,ch,pose){
   fill('#242329','M561 532Q627 561 693 532L701 551L628 646L553 547Z');
 
   const tsWi=Math.max(-22,Math.min(34,Math.round((1-(p.waist==null?p.chest:p.waist)/Math.max(8,p.chest))*105)));
-  const giPath=new Path2D(`M501 553L561 532L628 645L693 532L753 553L${735-tsWi} 723L741 762L736 803L774 899L734 917H520L480 899L519 802L512 762L${520+tsWi} 723Z`);
+  const giPath=GameRender.path(`M501 553L561 532L628 645L693 532L753 553L${735-tsWi} 723L741 762L736 803L774 899L734 917H520L480 899L519 802L512 762L${520+tsWi} 723Z`);
   c.save();
   c.clip(giPath);
   c.fillStyle=cloth;
@@ -5011,7 +5011,7 @@ function drawSukunaVessel2(c,ch,pose){
   drawUniformLegs(c,ch,pose,body,pose.legA||0,pose.legB||0,pose.ap!==undefined);
   c.save();upper();c.translate(470,1119);c.scale(1.07,1.24);c.translate(-627,-818);
   const inset=Math.max(-24,114*Math.tan((ch.vesselWaistAngle==null?5.5:ch.vesselWaistAngle)*Math.PI/180)+(body.waistInset||0)*.52);
-  const jacket=new Path2D(`M526 484Q627 470 728 484L712 524H789V566L${776-inset} 704L776 818H478L${478+inset} 704L465 566V524H542Z`);
+  const jacket=GameRender.path(`M526 484Q627 470 728 484L712 524H789V566L${776-inset} 704L776 818H478L${478+inset} 704L465 566V524H542Z`);
   c.clip(jacket);
   c.fillStyle=ch.cloth;c.fill(jacket);
   fill(ch.clothDark,'M526 484L627 499V818H478L501 704L477 524H542ZM704 496L696 538L731 558L712 818H703L721 562L686 543L693 496Z');
@@ -5034,7 +5034,7 @@ function drawSukunaVessel2(c,ch,pose){
 }
 function drawSukunaVesselReference(c,ch,pose){
   const body=referenceBody(c,ch,{headR:11.4,neck:1,torso:21.2,leg:20.2,chest:22.8,hip:20.8,armW:7.1,armL:14,legW:10.2},470,1200,1632,699);
-  const paint=(color,path)=>{c.fillStyle=color;c.fill(new Path2D(path));};
+  const paint=(color,path)=>{c.fillStyle=color;c.fill(GameRender.path(path));};
   const rect=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
   const light=ch.lowerLight||ch.lower;
   const upper=()=>{
@@ -5454,7 +5454,7 @@ function drawMiwaReference(c,ch,hipY,headY,lean,legA,legB,pose){
 // 只有深蓝袍摆随腿角张开；正面的金边袈裟保留垂挂轮廓。
 function drawGetoReference(c,ch,pose){
   const fill=(color,path)=>drawYuji68Shape(c,color,path);
-  const clothPath=(color,path)=>{c.fillStyle=color;c.fill(new Path2D(path));};
+  const clothPath=(color,path)=>{c.fillStyle=color;c.fill(GameRender.path(path));};
   const school=ch.outfit==='getoHyUniform';
   const cx=627, hip=805, foot=1202, unit=.061;
   const p=rigOf(ch), torso=p.torso/19, leg=p.leg/16, chest=p.chest/19;
@@ -5480,7 +5480,7 @@ function drawGetoReference(c,ch,pose){
   const outer=`M${cx-129*waist} ${hip-28}H${cx+129*waist}L${cx+edgeR*.97} ${knee}L${cx+edgeR} ${hem-22}Q${cx+edgeR*.76} ${hem} ${cx} ${hem}Q${cx-edgeL*.76} ${hem} ${cx-edgeL} ${hem-22}L${cx-edgeL*.97} ${knee}Z`;
   c.save();
   // 上半段只允许裤腿出现在袍摆内；从弧形下缘起，足袋和裤脚仍可正常露出。
-  if(!school) c.clip(new Path2D(`M${cx-129*waist} ${hip-28}H${cx+129*waist}L${cx+edgeR*.97} ${knee}L${cx+edgeR} ${hem-22}H${cx+900}V2200H${cx-900}V${hem-22}H${cx-edgeL}L${cx-edgeL*.97} ${knee}Z`));
+  if(!school) c.clip(GameRender.path(`M${cx-129*waist} ${hip-28}H${cx+129*waist}L${cx+edgeR*.97} ${knee}L${cx+edgeR} ${hem-22}H${cx+900}V2200H${cx-900}V${hem-22}H${cx-edgeL}L${cx-edgeL*.97} ${knee}Z`));
   for(const [side,limb] of [[-1,left],[1,right]]){
     c.save();c.translate(limb.x,hip-limb.lift);c.rotate(limb.a);c.scale(legW,1);c.translate(-cx,-hip);
     if(school){
@@ -5509,7 +5509,7 @@ function drawGetoReference(c,ch,pose){
   c.restore();
   if(!school){
   clothPath(navy,outer);
-  c.save();c.clip(new Path2D(outer));
+  c.save();c.clip(GameRender.path(outer));
   const rx=(x,y)=>{
     const t=Math.max(0,Math.min(1,(y-hip)/(hem-hip)));
     const a=x<0?edgeL:edgeR;
@@ -5728,7 +5728,7 @@ function drawHakariReference(c,ch,pose){
 
 function drawNaoyaReference(c,ch,pose){
   const fill=(color,path)=>drawYuji68Shape(c,color,path);
-  const movingFill=(color,path)=>{c.fillStyle=color;c.fill(new Path2D(path));};
+  const movingFill=(color,path)=>{c.fillStyle=color;c.fill(GameRender.path(path));};
   const base={...BASE,chest:18,hip:16,leg:17,legW:8.6};
   const cx=626,hip=782,foot=1170,unit=.064;
   const p=rigOf(ch),body=referenceBody(c,ch,base,cx,hip,foot,521,unit);
@@ -5757,7 +5757,7 @@ function drawNaoyaReference(c,ch,pose){
   c.save();c.translate(cx,foot);c.scale(1,p.leg/base.leg);c.translate(-cx,-foot);
   c.save();
   // 袴内的腿只有低于可见下摆时才可露出，避免从两侧穿帮。
-  c.clip(new Path2D(`M${topX(-1)} ${hip-8}H${topX(1)}L${edgeR} 1070H${cx+1600}V2400H${cx-1600}V1070H${edgeL}Z`));
+  c.clip(GameRender.path(`M${topX(-1)} ${hip-8}H${topX(1)}L${edgeR} 1070H${cx+1600}V2400H${cx-1600}V1070H${edgeL}Z`));
   for(const l of legs){
     c.save();c.translate(l.x,hip-l.lift);c.rotate(l.angle);c.scale(legW,1);c.translate(-cx,-hip);
     fill(ch.shoeColor||'#454746','M586 770H665L663 1093L660 1140H591L588 1095Z');
@@ -5775,7 +5775,7 @@ function drawNaoyaReference(c,ch,pose){
   }
   c.restore();
   movingFill(gray,outline);
-  c.save();c.clip(new Path2D(outline));
+  c.save();c.clip(GameRender.path(outline));
   const pleatColors=[light,deep,gray,deep,gray,deep,light,deep,gray];
   for(let i=0;i<folds.length-1;i++){
     const [x1,y1]=hemPoints[i], [x2,y2]=hemPoints[i+1];
@@ -5902,7 +5902,7 @@ function drawMegumiReference(c,ch,pose){
       c.restore();
     }
     const trouser=`M-75 -14H52L53 140L${53*ankle} 235H${-59*ankle}L-70 95Z`;
-    const legPath=new Path2D(trouser);c.fillStyle=tone;c.fill(legPath);
+    const legPath=GameRender.path(trouser);c.fillStyle=tone;c.fill(legPath);
     c.save();c.clip(legPath);
     fill(dark,'M-78 -14H56V13L-65 24L-75 64H-80Z');
     fill(shade(tone,-.22),side<0?'M-76 108L15 225L-58 238Z':'M-70 91L-20 226L-59 235ZM53 140L-3 226L53 235Z');
@@ -5931,7 +5931,7 @@ function drawMegumiReference(c,ch,pose){
   fill(skinDark,'M580 501H671V538H580Z');
   const wi=body.waistInset;
   const jacket=`M438 584L530 563L523 516Q626 536 730 516L722 564L812 584L777 626L${742-wi} 732L759 862H492L${507+wi} 734L476 627Z`;
-  const jacketPath=new Path2D(jacket);c.fillStyle=cloth;c.fill(jacketPath);
+  const jacketPath=GameRender.path(jacket);c.fillStyle=cloth;c.fill(jacketPath);
   c.save();c.clip(jacketPath);
   fill(edge,'M438 584L531 562L557 575L467 605ZM722 563L812 584L783 605L701 580ZM523 516Q626 536 730 516L727 524Q624 543 551 531L557 576L530 568ZM507 741L526 823L492 861ZM596 646L726 608L729 632Z');
   fill(dark,'M531 571Q626 594 698 576L706 529L711 527L703 576L751 603L715 734L730 862H718L713 732L742 604L697 580L626 599L553 582ZM561 783L700 751L666 782Z');
@@ -6045,7 +6045,7 @@ function drawTodoReference(c,ch,pose){
   const waistL=508+waist,waistR=744-waist;
   const torso=`M494 531L567 503L574 472H679L686 503L760 531L752 683L${737-waist} 744L742 785H511L${514+waist} 744L502 686Z`;
   // 肤色在腰带上沿下方 1px 截断；与腰带共用端点和弧度，不靠加宽遮瑕。
-  c.save();c.clip(new Path2D(`M370 455H877V741H${waistR}Q626 763 ${waistL} 741H370Z`));
+  c.save();c.clip(GameRender.path(`M370 455H877V741H${waistR}Q626 763 ${waistL} 741H370Z`));
   fill(cloth,torso);c.save();c.clip(YUJI68_LINES.get(torso));
   fill(lit,'M503 551L556 547L609 563L599 603L544 614L506 593ZM645 565L700 547L750 551L747 592L710 614L653 604ZM557 647L626 633L697 647L682 661L627 654L572 662ZM572 685L626 680L683 685L691 697L673 707H582L562 698Z');
   fill(soft,'M499 530L559 536L584 544L530 545ZM752 530L693 536L669 544L721 545ZM493 569V603L542 630L613 621L626 558L642 621L711 630L760 603V569L792 628H756L752 684L734 705L728 752H679L682 719L696 698L681 677L698 647L627 632L555 647L572 677L557 699L573 719L576 751H528L519 709L501 683L488 628H461Z');
@@ -6062,7 +6062,7 @@ function drawTodoReference(c,ch,pose){
       fill(vest,'M61 497L78 507L117 526Q106 565 115 612L120 708L62 716L54 645L53 552L63 529Z');
       fill('#231c27','M111 623L120 708L62 716L57 664Z');
       c.strokeStyle=gold;c.lineWidth=4;
-      c.stroke(new Path2D('M65 566C44 550 50 536 63 542Q74 547 65 566C78 546 95 551 91 562Q87 573 65 566C51 554 35 559 39 570Q45 581 65 566'));
+      c.stroke(GameRender.path('M65 566C44 550 50 536 63 542Q74 547 65 566C78 546 95 551 91 562Q87 573 65 566C51 554 35 559 39 570Q45 581 65 566'));
       fill(gold,'M59 569Q65 561 72 569L70 586H62Z');
       fill(sash,'M60 585Q65 579 72 585L82 625Q65 635 50 624Z');c.restore();
     }
@@ -6373,11 +6373,11 @@ function drawUraumeReference(c,ch,pose){
   fill(purpleDark,'M167 847H195L190 988L176 997L173 937ZM237 845H252L246 1004H233L236 935ZM292 849H309L315 1003L304 1004L298 937ZM348 842H365L378 994L365 998L359 925ZM394 860L416 983L404 988Z');
   c.restore();c.restore();
   const edge=spread*.72;
-  const robe=new Path2D(`M133 480Q167 423 225 399H310Q365 414 410 472L387 615L${373-waist} 697Q${398+edge*.28} 804 ${407+edge+pull} 927L${386+edge+pull} 900Q263 941 ${129-edge+pull} 925Q${122-edge*.24} 819 ${148+waist} 693Z`);
+  const robe=GameRender.path(`M133 480Q167 423 225 399H310Q365 414 410 472L387 615L${373-waist} 697Q${398+edge*.28} 804 ${407+edge+pull} 927L${386+edge+pull} 900Q263 941 ${129-edge+pull} 925Q${122-edge*.24} 819 ${148+waist} 693Z`);
   c.fillStyle=black;c.fill(robe);c.save();c.clip(robe);
   fill(dark,'M145 615Q159 689 217 754Q178 731 153 693L147 723L111 804L110 694ZM386 535L418 620L403 795Q370 710 386 535Z');
-  c.fillStyle=dark;c.fill(new Path2D(`M252 643Q292 783 ${390+edge*.69+pull} 906L${398+edge+pull} 929Q323 858 277 759Z`));
-  c.fillStyle='#393a42';c.fill(new Path2D(`M270 646Q304 599 418 572L449 713L${419+edge+pull} 943L${383+edge*.59+pull} 894Q305 780 270 646Z`));
+  c.fillStyle=dark;c.fill(GameRender.path(`M252 643Q292 783 ${390+edge*.69+pull} 906L${398+edge+pull} 929Q323 858 277 759Z`));
+  c.fillStyle='#393a42';c.fill(GameRender.path(`M270 646Q304 599 418 572L449 713L${419+edge+pull} 943L${383+edge*.59+pull} 894Q305 780 270 646Z`));
   fill(dark,'M403 661Q381 723 347 755Q375 753 391 738L406 691Z');
   c.restore();
   fill(ch.skinDark,'M230 359H309L315 405L270 445L223 403Z');
@@ -6534,7 +6534,7 @@ function drawMahitoSheet(c,ch,pose){
   const hair=ch.hair,hshade=ch.hairDark, ink=ch.stitchColor, shirt=ch.cloth, dark=ch.clothDark, pants=ch.lower;
   const grid=ch.patternColor, ha=pose.armA||0,hb=pose.armB||0;
   const step=(pose.legA||0)-(pose.legB||0), drift=Math.max(-.14,Math.min(.14,step*.22+(hb-ha)*.035));
-  function line(color,w,path){c.strokeStyle=color;c.lineWidth=w;c.stroke(new Path2D(path));}
+  function line(color,w,path){c.strokeStyle=color;c.lineWidth=w;c.stroke(GameRender.path(path));}
   function hairFit(){c.translate(x+(ch.gojoHairX||0)/unit,285+(ch.gojoHairY||0)/unit);c.scale((ch.gojoHairWidth==null?100:ch.gojoHairWidth)/100,(ch.gojoHairHeight==null?100:ch.gojoHairHeight)/100);c.translate(-x,-285);}
   c.save();c.rotate((pose.lean||0)*.45);c.scale(unit,unit);c.translate(-x,-foot);
   c.save();body.upper();body.head();hairFit();
@@ -6736,7 +6736,7 @@ function drawMahoSheet(c,ch,pose){
     c.restore();
   }
   f('#4c4955','M556 389H643V430H556Z');f('#e8e2ee','M562 394H637V426H562Z');
-  c.strokeStyle='#4c4955';c.lineWidth=2.5;c.stroke(new Path2D('M562 410H637M575 394V426M591 394V426M607 394V426M623 394V426'));
+  c.strokeStyle='#4c4955';c.lineWidth=2.5;c.stroke(GameRender.path('M562 410H637M575 394V426M591 394V426M607 394V426M623 394V426'));
   c.restore();c.restore();
   c.restore();
 
@@ -10248,7 +10248,7 @@ function reflection(c, x, w, col, inten) {
     bake() {
       const sc = mk().getContext('2d');
       const mkG = (r1, stops) => {
-        const g = sc.createRadialGradient(0, 0, 1, 0, 0, r1);
+        const g = GameRender.gradient(sc,'createRadialGradient',[0,0,1,0,0,r1]);
         for (const s of stops) g.addColorStop(s[0], s[1]);
         return g;
       };
@@ -10261,8 +10261,10 @@ function reflection(c, x, w, col, inten) {
 
     draw(c, t) {
       const bg = this.ensureScene(false);
+      if (bg) bg.renderVersion=1;
       const needsRuin = this.phase >= 1 || this.fade > 0.001;
       const bgRuin = needsRuin ? this.ensureScene(true) : null;
+      if (bgRuin) bgRuin.renderVersion=1;
       if (!bg || (needsRuin && !bgRuin)) return false;
       if (!this.gMag && !this.glowFailed) {
         try { this.bake(); } catch (e) { this.glowFailed = true; }
@@ -10506,7 +10508,8 @@ function reflection(c, x, w, col, inten) {
 
 /* ========================== 游戏本体（原 game.js） ========================== */
 const cv = document.getElementById('cv');
-let ctx = cv.getContext('2d');
+const renderer = new GameRender.Renderer(cv);
+let ctx = renderer.fallback;
 /* ---- 手机端特效降级 ----
    Canvas2D 的 shadowBlur 是逐像素模糊，是整套画面里最贵的一笔开销（几十处角色 / 技能 / 领域都在用）。
    手机低档关闭主画布的模糊发光，原有描边和填充仍照常绘制。中高档不受影响。 */
@@ -42408,6 +42411,7 @@ function drawTrainBg() {
     const paint = layer.getContext('2d');
     paint.scale(layer.width / W, layer.height / H);
     paintTrainBackdrop(paint);
+    layer.renderVersion=1;
     trainBackdrop = layer;
   }
   ctx.drawImage(trainBackdrop, 0, 0, W, H);
@@ -42847,7 +42851,7 @@ function ryoSliceSnap() {
     _sliceTaken = frame;
     _sliceSctx.setTransform(1, 0, 0, 1, 0, 0);
     _sliceSctx.clearRect(0, 0, cv.width, cv.height);
-    _sliceSctx.drawImage(cv, 0, 0);
+    _sliceSctx.drawImage(renderer.capture(), 0, 0);
   }
   return _sliceSnap;
 }
@@ -42972,7 +42976,7 @@ function snapshotDimFrame() {
   }
   _dimSctx.setTransform(1, 0, 0, 1, 0, 0);
   _dimSctx.clearRect(0, 0, cv.width, cv.height);
-  _dimSctx.drawImage(cv, 0, 0);                                 // 快照（画布可能被污染：只读不取像素，安全）
+  _dimSctx.drawImage(renderer.capture(), 0, 0);                                 // 快照（画布可能被污染：只读不取像素，安全）
 }
 
 function drawNaoyaRift(skinLayer) {
@@ -44149,11 +44153,27 @@ function syncFilmControls(hidden){
   document.documentElement.classList.toggle('battle-film',hidden);
   if(hidden){TRAIN_BTNS.length=0;HY_TRAIN_BTNS.length=0;}
 }
-function render() {
+function render(countdown) {
+  if (document.hidden) return;
+  const snapshot=Object.freeze({frame,battleFrame,mode,state,seed:RNG_S,fx:FX_S,countdown});
+  renderer.submit(snapshot, (target,view)=>{
+    const previous=ctx;
+    ctx=target;
+    try {
+      paintGame(view);
+      if (view.countdown) drawFightCountdown(view.countdown,'倒计时结束后继续战斗');
+    } finally {
+      ctx=previous;
+      RNG_S=view.seed;
+      FX_S=view.fx;
+    }
+  });
+}
+function paintGame(view) {
   syncFilmControls(battleFilmOn());
   lastPurityFrame=null;capturePurityWorld=false;
   if (!battleEntitiesReady()) {
-    while (ctxDepth > 0) ctx.restore();
+    while (ctxDepth > 0) renderer.fallback.restore();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     return;
@@ -44161,7 +44181,7 @@ function render() {
   syncBattleClock();
   // ★ 上一帧若因异常漏掉了 restore()，裁剪区 / 透明度 / 混合模式会一直留到现在 ——
   //   这里先按计数把它补回去（正常帧一次都不会执行）。
-  while (ctxDepth > 0) ctx.restore();          // restore() 自己会减 ctxDepth，别在这里再减一次
+  while (ctxDepth > 0) renderer.fallback.restore();          // restore() 自己会减 ctxDepth，别在这里再减一次
   // ★ 擦屏由 render 自己兜底，绝不能指望「背景层 / 领域层顺带把屏擦了」。
   //   领域完全展开时背景会被跳过，整屏只靠它那张不透明贴图来擦；贴图一旦没画出来
   //   （低端机烘焙失败、尺寸被系统拒绝），从那一帧起画面就再也没被擦过 ——
@@ -44471,7 +44491,7 @@ function renderBattleScene(){
   if(purity){
     if(!purityWorldFrame)purityWorldFrame=document.createElement('canvas');
     if(purityWorldFrame.width!==cv.width||purityWorldFrame.height!==cv.height){purityWorldFrame.width=cv.width;purityWorldFrame.height=cv.height;}
-    const layer=purityWorldFrame.getContext('2d');layer.globalCompositeOperation='copy';layer.drawImage(cv,0,0);
+    const layer=purityWorldFrame.getContext('2d');layer.globalCompositeOperation='copy';layer.drawImage(renderer.capture(),0,0);
     lastPurityFrame=purity;capturePurityWorld=false;
     ctx.save();drawBattleFloaters();ctx.restore();
   }
@@ -44821,8 +44841,7 @@ function loopBody(now) {
     if (resumeAt) {
       const remaining = resumeAt - now;
       if (remaining > 0) {
-        render();
-        drawFightCountdown(Math.ceil(remaining * .06), '倒计时结束后继续战斗');
+        render(Math.ceil(remaining * .06));
       } else {
         setPaused(false);
         pauseReadyAt = now + 3000;
@@ -46179,6 +46198,7 @@ function fitCanvas() {
     if (gojo) warmVoidTextures();          // 画布重建 = 无量空处的贴图作废，趁现在重新烘（幂等，按尺寸判定）
   }
   SCALE = w / W;
+  renderer.resize();
   // 改画布尺寸会连内容一起清掉：暂停时画面是定格不重绘的，这里补画一帧，
   // 否则暂停菜单背后会变成黑屏（例如暂停中切全屏 / 转屏 / 缩放窗口）。
   if (paused && battleEntitiesReady()) render();
@@ -55855,7 +55875,7 @@ function mahitoHandSprite(col, dark) {
   gd.addColorStop(0.52, col);
   gd.addColorStop(1, dark);
   // 手掌：腕部略窄、指根处最宽，边缘全部是圆角
-  const palm = new Path2D();
+  const palm = GameRender.path();
   palm.moveTo(-46, 36);
   palm.bezierCurveTo(-52, 10, -46, -22, -38, -44);
   palm.bezierCurveTo(-22, -57, 22, -57, 38, -44);
@@ -55863,7 +55883,7 @@ function mahitoHandSprite(col, dark) {
   palm.bezierCurveTo(26, 48, -26, 48, -46, 36);
   palm.closePath();
   // 上缘单独一条路径：只描掌的外轮廓，不把四指根部横着切断
-  const palmEdge = new Path2D();
+  const palmEdge = GameRender.path();
   palmEdge.moveTo(-46, 36);
   palmEdge.bezierCurveTo(-52, 10, -46, -22, -38, -44);
   palmEdge.bezierCurveTo(-22, -57, 22, -57, 38, -44);
@@ -57750,10 +57770,10 @@ function drawSukunaMud(c,x,y,d,age){
   const squash=.55*Math.exp(-a/8)*Math.cos(a*.49),ink='#351e23';
   c.save();c.translate(x,y);c.scale(d,1);
   function oval(x,y,w,h,color){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=color;c.fill();}
-  function fill(path,color){c.fillStyle=color;c.fill(new Path2D(path));}
+  function fill(path,color){c.fillStyle=color;c.fill(GameRender.path(path));}
   oval(0,0,33,4,'#190e1799');
   c.translate(0,-bounce*7);c.scale(.63*(1+.56*squash),.63*(1-squash));
-  const body=new Path2D('M-39 -20 Q-44 -35 -27 -41 Q-20 -68 0 -67 Q21 -67 28 -41 Q42 -38 39 -23 Q58 -14 45 -9 Q49 1 29 -2 Q8 4 -11 1 Q-54 5 -46 -9 Q-56 -16 -39 -20Z');
+  const body=GameRender.path('M-39 -20 Q-44 -35 -27 -41 Q-20 -68 0 -67 Q21 -67 28 -41 Q42 -38 39 -23 Q58 -14 45 -9 Q49 1 29 -2 Q8 4 -11 1 Q-54 5 -46 -9 Q-56 -16 -39 -20Z');
   c.fillStyle='#c4ad9a';c.fill(body);c.strokeStyle=ink;c.lineWidth=2.4;c.stroke(body);
   fill('M-46 -13 Q-45 -17 -35 -20 Q-42 -32 -25 -40 Q-18 -66 0 -65 Q20 -64 24 -41 L20 -34 Q37 -39 37 -24 L30 -21 Q46 -23 47 -13 Q33 -17 22 -10 L29 -5 Q9 -8 2 -2 Q-18 -3 -24 -9 L-41 -5 Q-39 -12 -31 -16Z','#eddfc9');
   fill('M-28 -39Q-17 -57 -9 -59L-17 -45Z M-34 -30L-27 -36L-23 -34Z','#fff3de');
@@ -58245,7 +58265,7 @@ function drawDuelFilm(f){
     if(r>4&&stage>0&&t<222){
       const plate=drawDuelFilm.gravity||(drawDuelFilm.gravity=document.createElement('canvas'));
       if(plate.width!==cv.width||plate.height!==cv.height){plate.width=cv.width;plate.height=cv.height;}
-      plate.getContext('2d').drawImage(cv,0,0);
+      plate.getContext('2d').drawImage(renderer.capture(),0,0);
       const px=SCALE*zoom,reach=r*(1.03+1.62*stage),step=SCALE<1.5?6:5;
       C.save();C.beginPath();C.arc(x,y,reach,0,pi*2);C.clip();
       const end=Math.min(cv.width,Math.ceil((x+reach-left)*px));
@@ -59087,7 +59107,7 @@ function drawMahoCineFrame() {
   }
   mahoSnapCtx.setTransform(1, 0, 0, 1, 0, 0);
   mahoSnapCtx.clearRect(0, 0, W, H);
-  mahoSnapCtx.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W, H);
+  mahoSnapCtx.drawImage(renderer.capture(), 0, 0, cv.width, cv.height, 0, 0, W, H);
   // ② 清屏，按演出镜头重画（底图就是刚才的快照，再叠半透明黑幕与锁链 / 茧 / 真身）
   ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -61649,3 +61669,10 @@ function p1Act(act) {
 // 联机时把真键盘的「按下」也吞掉：动作完全由帧首按位图派发
 
 
+
+
+// Canvas remains the default until the full visual and hardware acceptance pass.
+renderer.redraw=()=>{
+  if (battleEntitiesReady() && ['play','win','lose'].includes(state)) render();
+};
+renderer.init('canvas');
