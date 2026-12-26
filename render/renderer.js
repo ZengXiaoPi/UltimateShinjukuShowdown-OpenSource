@@ -6,6 +6,7 @@
       this.fallback=canvas.getContext('2d');
       this.mode='canvas';
       this.ui=new R.UIRenderer(this);
+      this.monitor=new R.PerformanceMonitor();
       this.output=document.createElement('canvas');
       this.output.id='gpuCanvas';
       this.output.hidden=true;
@@ -23,6 +24,7 @@
       this.redraw=()=>{};
     }
     init(mode) {
+      this.monitor.dispose();
       this.ui.dispose();
       this.mode=mode;
       this.error=null;
@@ -45,6 +47,7 @@
       } catch(error) { this.fallBack(error.message); }
     }
     fallBack(reason) {
+      this.monitor.dispose();
       this.ui.dispose();
       this.error=reason;
       this.output.hidden=true;
@@ -62,6 +65,7 @@
     beginFrame() {
       if (this.device) {
         this.resize();
+        if (this.timing) this.monitor.begin(this.device.gl);
         this.device.begin(this.output.width,this.output.height);
         this.scene.reset();
       }
@@ -80,6 +84,7 @@
     endFrame() {
       if (!this.device) return;
       this.device.flush();
+      this.monitor.end();
       this.output.hidden=false;
     }
     capture() {

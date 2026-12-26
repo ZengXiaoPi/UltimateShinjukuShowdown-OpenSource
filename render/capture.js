@@ -9,6 +9,8 @@
       gl.bindTexture(gl.TEXTURE_2D,t.handle);
       gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
       t.flipped=true;
+      t.width=gl.canvas.width;
+      t.height=gl.canvas.height;
       return t;
     }
   }

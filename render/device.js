@@ -106,6 +106,11 @@
         float y=aux.y+8.+i*aux.z+sin(x*.012+aux.x*.03+i)*3.;
         pixel*=1.-smoothstep(.3,1.2,abs(point.y-y));
       }
+      if(mode.w>0.) pixel*=1.-smoothstep(.98,1.,length(coord*2.-1.));
+      if(mode.z<0.) {
+        float l=min(pixel.a,dot(pixel.rgb,vec3(.2126,.7152,.0722))*(mode.z==-3.?2.6:2.));
+        pixel.rgb=l*(mode.z==-1.?vec3(.81,.76,1.):mode.z==-2.?vec3(1.,.85,.55):vec3(1.));
+      }
       if(mode.z>0. && pixel.a<.5) discard;
     }`;
   const zero=[0,0,0,0],white=[1,1,1,1],identity={a:1,b:0,c:0,d:1,e:0,f:0};
@@ -140,7 +145,8 @@
       const gl=this.gl;
       gl.bindFramebuffer(gl.FRAMEBUFFER,target.fbo);
       gl.viewport(0,0,target.w,target.h);
-      gl.uniform2f(this.resolution,target.w,target.h);
+      if (target.key==='world') gl.uniform2f(this.resolution,this.stack[0].w,this.stack[0].h);
+      else gl.uniform2f(this.resolution,target.w,target.h);
       this.stencil(target.depth||0);
     }
     stencil(depth,op) {
@@ -179,7 +185,7 @@
       if (!w || !h) return;
       const cx=m.a*(x+w*.5)+m.c*(y+h*.5)+m.e,cy=m.b*(x+w*.5)+m.d*(y+h*.5)+m.f;
       const dx=(Math.abs(m.a*w)+Math.abs(m.c*h))*.5,dy=(Math.abs(m.b*w)+Math.abs(m.d*h))*.5;
-      if (!motion[2] && (cx+dx<0 || cy+dy<0 || cx-dx>this.target.w || cy-dy>this.target.h)) return;
+      if (this.target.key!=='world' && !motion[2] && (cx+dx<0 || cy+dy<0 || cx-dx>this.target.w || cy-dy>this.target.h)) return;
       if (this.count===2048 || blend!==this.blend || (texture && texture!==this.bound)) this.flush();
       if (texture) this.bound=texture;
       this.blend=blend;

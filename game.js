@@ -11038,7 +11038,7 @@ const SET_STORE = 'shinjukuSettings.v1';
 // qv = 画质设置的迁移版本号：写进存档，避免「老存档被当成没选过、每次都重置」。
 // autoQuality = 掉帧时自动临时降一档画质（默认开；关掉就绝不自动动画质）。
 // touchCtl 三态：null = 跟随设备自动判定（老存档没这字段）、true/false = 玩家在设置里手动锁定
-const SET_DEF = { bossModel: 'new', aimMode: 'auto', sfx: 1, bgm: 1, simpleClash: false, musicMode: 'char', bgmPick: 0, resetMusicOnRestart: true, autoBattleFullscreen: true, keepScene: false, quality: 'low', qv: 1, autoQuality: true, touchCtl: null, emoteConfirm: true, replayHideUI: false, hideSubtitles: false };
+const SET_DEF = { backend:'canvas', fps:'60', monitor:'off', effects:'high', bossModel: 'new', aimMode: 'auto', sfx: 1, bgm: 1, simpleClash: false, musicMode: 'char', bgmPick: 0, resetMusicOnRestart: true, autoBattleFullscreen: true, keepScene: false, quality: 'low', qv: 1, autoQuality: true, touchCtl: null, emoteConfirm: true, replayHideUI: false, hideSubtitles: false };
 // 画质 = 画布分辨率上限（逻辑坐标恒为 960×540，这里只改物理像素倍数）。
 // 实测（4x CPU 降速模拟低端机）：960 宽 59.5fps / 1920 宽 40fps，
 // 领域展开时差距更大（960 宽 40.8fps / 1920 宽 8.4fps）。
@@ -11087,6 +11087,10 @@ function loadSettings() {
     settings.autoBattleFullscreen = saved.autoBattleFullscreen !== false;
     settings.bossModel = saved.bossModel === 'classic' ? 'classic' : 'new';
     settings.quality = validQuality(saved.quality);
+    for (const field of document.querySelectorAll('[data-render]')) {
+      const k=field.dataset.render;
+      if (Array.from(field.options).some(o=>o.value===saved[k])) settings[k]=saved[k];
+    }
     // 自动降档：老存档没这个字段 = 从没关过 → 按默认开
     settings.autoQuality = (typeof saved.autoQuality === 'boolean') ? saved.autoQuality : true;
     // 一次性迁移：画质刚上线时默认是「高」，之后改成默认「低」。
@@ -11213,13 +11217,12 @@ function refreshQualityView() {
 // 玩家在设置里点的：写存档，并清掉自动降档
 function setQuality(q) {
   const nq = validQuality(q);
-  if (nq === settings.quality && !Q_RT.eff) return;
+  if (nq === settings.quality && !Q_RT.eff && !Q_AUTO.level) return;
   settings.quality = nq;
   Q_RT.eff = null;
   saveSettings();
-  // 手动换档 = 重新开始观察（从低点回高之后，得重新攒「真的跑不动」的证据）
-  Q_AUTO.off = false; Q_AUTO.t = 0; Q_AUTO.n = 0; Q_AUTO.bad = 0; Q_AUTO.good = 0;
-  Q_AUTO.last = 0; Q_AUTO.gap = 0; Q_AUTO.restored = false;
+  Q_AUTO.reset();
+  Q_AUTO.level=0;
   refreshQualityView();
 }
 // 自动降档 / 自动回档：只改 Q_RT.eff，永远不写存档。eff 传 null = 回到玩家选的那一档
@@ -11240,58 +11243,45 @@ function sysToast(html, ms) {
   sysToastTimer = setTimeout(function () { el.classList.remove('on'); }, ms || 4600);
 }
 
-/* 自动画质：只在「玩家自己选了中/高」而机器明显带不动时降一档。
-   默认就是低（960），已经是最低档，所以不会继续往下——这里防的是「选了高却跑不动」。
-
-   ★ 两个必须挡掉的误判（玩家反馈「画质总是莫名其妙变成低」就是这两条）：
-   ① 长空档。这个函数只在战斗里被调用（loopBody 在标题 / 选人 / 过场里直接 return），
-      切后台时 rAF 更是整个停摆。回到战斗的第一帧，now 和 Q_AUTO.t 之间可能已经隔着
-      几十秒，而这一窗只数到 1~2 帧 —— 算出来的「fps」接近 0，当场判定带不动。
-      现在：一窗里只要出现过超过 Q_GAP 的单帧空档，整窗作废（既不算好也不算坏）。
-   ② 单次抖动。以前一个 3 秒窗口低于 45fps 就永久降档，加载贴图 / GC / 正好赶上
-      领域展开那 10 秒都能触发。现在要求连续 Q_BAD_NEED 个窗口都低（≈10 秒真实低帧）。
-
-   降档之后还会盯着：连续 Q_GOOD_NEED 个窗口回到 58fps 以上就自动回档。
-   「只降不升」以前是为了防来回跳，但配上不写存档之后，只降不升就变成「卡一下这一局就废了」。
-   现在两边都留了迟滞，且一局最多回档一次 —— 真兼容不了的机器（低档 60 / 高档 30）
-   降一次、回一次、再降就彻底钉住，不会来回闪。 */
-const Q_AUTO = { t: 0, n: 0, off: false, last: 0, gap: 0, bad: 0, good: 0, restored: false };
-const Q_GAP = 250;        // 单帧超过 250ms = 空档（切后台 / 过场 / GC），这一窗不算数
-const Q_BAD_NEED = 3;     // 连续 3 个 3 秒窗口都 < 45fps 才降档（约 10 秒真实低帧）
-const Q_GOOD_NEED = 5;    // 连续 5 个窗口都 ≥ 58fps 才回档（约 15 秒，留足迟滞）
-const Q_FPS_MIN = 45;
-const Q_FPS_BACK = 58;
+const Q_AUTO=renderer.monitor;
+function effectLevel() {
+  return Math.min(2,({high:0,mid:1,low:2})[settings.effects]+(Q_AUTO.level>=2?1:0));
+}
+function domainWidth() {
+  return Math.min(cv.width,[960,800,640][effectLevel()],Q_AUTO.level>=3?576:960);
+}
 function qAutoTick(now) {
-  // 玩家在设置里关掉了自动降档 → 绝不自动动画质（已经临时降过的也还原）
-  if (!settings.autoQuality) {
-    if (Q_RT.eff) applyQualityRt(null);
-    Q_AUTO.off = true;
+  if (paused || document.hidden || state!=='play' || HY_WORLD_PAUSED && !HY_DUEL.on ||
+      endFrozen || replayFrozen || REW.on || window.XXJZBooting) {
+    Q_AUTO.reset();
     return;
   }
-  if (Q_AUTO.off) return;
-  // 玩家自己选的就是低 → 没有可降的档，也不用盯
-  if (validQuality(settings.quality) === 'low' && !Q_RT.eff) { Q_AUTO.off = true; return; }
-  if (!Q_AUTO.t) { Q_AUTO.t = now; Q_AUTO.last = now; Q_AUTO.n = 0; Q_AUTO.gap = 0; return; }
-  const d = now - Q_AUTO.last;
-  Q_AUTO.last = now;
-  if (d > Q_GAP) Q_AUTO.gap = d;          // 记下这一窗里最大的空档
-  Q_AUTO.n++;
-  if (now - Q_AUTO.t < 3000) return;
-  const fps = Q_AUTO.n * 1000 / (now - Q_AUTO.t);
-  const stalled = Q_AUTO.gap > Q_GAP;
-  Q_AUTO.t = now; Q_AUTO.n = 0; Q_AUTO.gap = 0;
-  if (stalled) { Q_AUTO.bad = 0; Q_AUTO.good = 0; return; }   // 掺了空档 → 这窗作废，重新攒
-  if (fps < Q_FPS_MIN) { Q_AUTO.bad++; Q_AUTO.good = 0; }
-  else if (fps >= Q_FPS_BACK) { Q_AUTO.good++; Q_AUTO.bad = 0; }
-  else { Q_AUTO.bad = 0; Q_AUTO.good = 0; }                   // 45~58 是死区：既不算坏也不算好
-  if (!Q_RT.eff && Q_AUTO.bad >= Q_BAD_NEED) {
-    Q_AUTO.bad = 0; Q_AUTO.good = 0;
-    applyQualityRt('low');
-    // 系统自己动过画质，必须让玩家知道，并告诉他去哪里关掉
-    sysToast('帧率不足，已临时降低画质　·　不想自动降档可在 <b>设置 → 画质</b> 里关闭「自动降档」');
-  } else if (Q_RT.eff && !Q_AUTO.restored && Q_AUTO.good >= Q_GOOD_NEED) {
-    Q_AUTO.bad = 0; Q_AUTO.good = 0; Q_AUTO.restored = true;   // 一局只回档一次，防止来回闪
-    applyQualityRt(null);
+  if (Q_AUTO.tick(now,Number(settings.fps),settings.autoQuality)) {
+    const reduced=Q_AUTO.level>=5?'low':Q_AUTO.level>=4 && settings.quality==='high'?'mid':null;
+    if (renderer.device && renderer.mode==='auto' && Q_AUTO.level===5 && Q_AUTO.fps<Number(settings.fps)*.65) {
+      renderer.fallBack('Sustained slow frames');
+      sysToast('帧率持续偏低，已切换到 Canvas 2D');
+    }
+    if (!renderer.device) applyQualityRt(reduced);
+  }
+  Q_AUTO.display(renderer,now,settings.monitor);
+}
+function configureRenderer() {
+  renderer.timing=settings.monitor==='detail';
+  document.getElementById('renderMetrics').hidden=true;
+  if (renderer.mode!==settings.backend) {
+    renderer.init(settings.backend);
+    if (renderer.error) sysToast('当前环境使用 Canvas 2D');
+  }
+  Q_AUTO.reset();
+  for (const field of document.querySelectorAll('[data-render]')) {
+    field.value=settings[field.dataset.render];
+    field.onchange=()=>{
+      settings[field.dataset.render]=field.value;
+      saveSettings();
+      configureRenderer();
+      renderer.redraw();
+    };
   }
 }
 
@@ -11430,16 +11420,9 @@ function sfxPreview() {
   if (aq) aq.addEventListener('change', (e) => {
     settings.autoQuality = !!e.target.checked;
     saveSettings();
-    if (settings.autoQuality) {
-      // 重新开始观察：从这一刻起重新攒「真的跑不动」的证据
-      Q_AUTO.off = false;
-      Q_AUTO.t = 0; Q_AUTO.n = 0; Q_AUTO.bad = 0; Q_AUTO.good = 0;
-      Q_AUTO.last = 0; Q_AUTO.gap = 0;
-    } else {
-      // 关掉当场就把临时降的那一档还回去，这局不再自动调
-      Q_AUTO.off = true;
-      applyQualityRt(null);
-    }
+    Q_AUTO.reset();
+    Q_AUTO.level=0;
+    applyQualityRt(null);
   });
   const rh = document.getElementById('optReplayHideUI');
   if (rh) rh.addEventListener('change', (e) => {
@@ -24553,7 +24536,7 @@ function drawYukiSky(d) {
     return domainReveal(d,x,y,()=>paintYukiDebris(ctx,W,H,GROUND,d.owner.x,foe?foe.x:W*.69,d.t/60));
   }
   if(!yukiDebrisCanvas) yukiDebrisCanvas=document.createElement('canvas');
-  const scale=Math.min(cv.width/W,FX_LOW?.6:1);
+  const scale=Math.min(domainWidth()/W,FX_LOW?.6:1);
   const width=Math.round(W*scale),height=Math.round(H*scale);
   if(yukiDebrisCanvas.width!==width || yukiDebrisCanvas.height!==height){
     yukiDebrisCanvas.width=width;yukiDebrisCanvas.height=height;
@@ -36525,7 +36508,7 @@ function voidBake(name, cx, cy, paint) {
   return bg;
 }
 function voidBlit(img) {
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img,0,0,ctx.device?ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.h:ctx.canvas.height); ctx.restore();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img,0,0,ctx.device?ctx.device.target.key==="world"?cv.width:ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.key==="world"?cv.height:ctx.device.target.h:ctx.canvas.height); ctx.restore();
 }
 // 虚空内部的绘制。fg=true 只画最靠近镜头的一层（画在 UI 之上做前景视差）
 /* ================= 无量空处 · 环状核心 =================
@@ -37167,17 +37150,17 @@ function paintScene(d){
 function paint(d){
   c=ctx;
   if (c.device) {
-    const main=c,width=Math.min(cv.width,W),height=Math.round(width*H/W);
+    const main=c,width=domainWidth(),height=Math.round(width*H/W);
     const layer=c.layer('void',width,height,b=>{
       c=b;
       b.scale(width/W,height/H);
       try { paintScene(d); } finally { c=main; }
     });
     main.drawImage(layer,0,0,W,H);
-    if (!FX_LOW) GameRender.EffectRenderer.bloom(main,layer,.5,.13);
+    if (!FX_LOW) GameRender.EffectRenderer.bloom(main,layer,[.5,.33,.25][effectLevel()],.13);
     return;
   }
-  const step=IS_TOUCH_DEVICE?4:2;
+  const step=IS_TOUCH_DEVICE||Q_AUTO.level>=1?4:2;
   const paintFrame=d.t<YUTA_DOM_IN ? Math.floor(d.t/step)*step :
     YUTA_DOM_IN+Math.floor((d.t-YUTA_DOM_IN)/step)*step;
   if(!brawlLayer){
@@ -37185,7 +37168,7 @@ function paint(d){
     brawlLayerContext=brawlLayer.getContext('2d');
   }
   if(!brawlLayerContext){paintScene(d);return;}
-  const scale=Math.min(cv.width/W,IS_TOUCH_DEVICE?.65:1);
+  const scale=Math.min(domainWidth()/W,IS_TOUCH_DEVICE?.65:1);
   const width=Math.round(W*scale),height=Math.round(H*scale);
   const resized=brawlLayer.width!==width || brawlLayer.height!==height;
   if(resized){brawlLayer.width=width;brawlLayer.height=height;}
@@ -37290,7 +37273,7 @@ function shrineBlit(img, a) {
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, a));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(img,0,0,ctx.device?ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.h:ctx.canvas.height);
+  ctx.drawImage(img,0,0,ctx.device?ctx.device.target.key==="world"?cv.width:ctx.device.target.w:ctx.canvas.width,ctx.device?ctx.device.target.key==="world"?cv.height:ctx.device.target.h:ctx.canvas.height);
   ctx.restore();
 }
 // 神龛本体：原点在水面线的正中，向上为负 y。pal 决定红（水上）/ 青（倒影）两套配色
@@ -38787,7 +38770,7 @@ function domainReveal(d, cx, cy, paint) {
   // （否则 R 很大时会变成「叠 10 个全屏」，实测 t=83 那一帧要 100ms）
   if (R >= diag) { paint(); return; }
 
-  const width = Math.min(cv.width, FX_LOW ? 640 : W);
+  const width = Math.min(domainWidth(), FX_LOW ? 640 : W);
   if (ctx.device) {
     const main=ctx;
     return GameRender.EffectRenderer.reveal(main,width,cx,cy,R,b=>{
@@ -41631,7 +41614,9 @@ function drawEffects(hideDomains = false) {
         top: -transform.f / transform.d, bottom: (cv.height - transform.f) / transform.d
       }
     : null;
+  let visualIndex=0;
   for (const p of particles) {
+    if (p.burstOnly && !p.gojoBurst && (Q_AUTO.level>=1 || settings.effects==='low') && visualIndex++%2) continue;
     if(p.gojoBlink||p.gojoBurst){
       ctx.globalAlpha=1;
       if(p.gojoBlink&&catEffectsOn(p.gojoBlink))GojoCatVFX.paint(ctx,'blink',{x:p.x,y:p.y-.04*p.t*(p.t-1),t:p.t});
@@ -44072,9 +44057,9 @@ function drawClashScene(c) {
   if (colors[0] === colors[1]) colors[1] = CLASH_FOE;
   // 场景底图降频绘制，裂口和镜头仍每帧更新。
   const low = FX_LOW;
-  const interval = low ? 8 : 4;
+  const interval = low || Q_AUTO.level>=1 ? 8 : 4;
   const winnerIndex = c.result > 0 ? 0 : 1;
-  const sceneSize = Math.min(cv.width, low ? 576 : 800);
+  const sceneSize = Math.min(domainWidth(), low ? 576 : 800);
   const savedSeed = RNG_S;
   const fresh = clashSceneSource !== c || clashSceneSize !== sceneSize ||
     clashSceneLayers.some(t=>!t || t.dead || t.device!==ctx.device);
@@ -44361,11 +44346,21 @@ function renderBattleScene(){
   const blend = camera ? clamp(Math.min((frame-camera.start)/22,(camera.end-frame)/22),0,1) : 0;
   const ease = blend * blend * (3-2*blend);
   const rushKick = naoyaRushCameraKick();
+  const reducedWorld=ctx.device && !cinematic && Q_AUTO.level>=4;
+  if (reducedWorld) ctx.device.worldScale=Q_AUTO.level===4?.8:.65;
   ctx.save();
   const renderShake = shake * (1 - .76 * ease);
   if (!clashScene && !ease && renderShake > 0.5) ctx.translate(rand(-renderShake, renderShake), rand(-renderShake, renderShake));
   if (!clashScene && !ease && rushKick) ctx.translate(rushKick, 0);
   ctx.save();
+  if (reducedWorld) {
+    const d=ctx.device;
+    const w=Math.round(cv.width*d.worldScale),h=Math.round(cv.height*d.worldScale);
+    const t=d.resources.texture('world',w,h,true);
+    d.stack.push(d.target);
+    d.bind(t);
+    d.clear();
+  }
   let skyStorm=sukuna && Kamutoke.active(sukuna);
   let stormView=null;
   if(absorb&&skyStorm){
@@ -44611,6 +44606,14 @@ function renderBattleScene(){
   if(!cinematic&&sukuna && sukuna.spaceSlash && sukuna.spaceSlash.aim)drawFinalSlashAim(sukuna.spaceSlash);
   if (hyDuelOn) ctx.restore();         // 世界层相机到此为止，HUD 回到屏幕坐标
   ctx.restore();
+  if (reducedWorld) {
+    const d=ctx.device,t=d.target;
+    d.bind(d.stack.pop());
+    ctx.save();
+    ctx.setTransform(SCALE,0,0,SCALE,0,0);
+    ctx.drawImage(t,0,0,W,H);
+    ctx.restore();
+  }
   // 暴君偷袭的聚光灯：压在世界层之上、HUD 之下 —— 战场沉下去，血条 / 技能栏照常看得清
   if (brawl()) drawTbossSpotlight();
   // 魔虚罗降临 · 逆吊神降：世界层刚好画完 → 快照交给演出，整屏（含 UI）都由它接管
@@ -44936,6 +44939,10 @@ function netRecoverStep(p, now, f, buf) {
 }
 function loopBody(now) {
   if (document.hidden) return;
+  if (state!=='play' && state!=='win' && state!=='lose') {
+    const panel=document.getElementById('renderMetrics');
+    if (!panel.hidden) panel.hidden=true;
+  }
   syncTodoDuelMusic();
   syncPurpleVoice();
   syncProjectionMusic();
@@ -44944,7 +44951,7 @@ function loopBody(now) {
   // 任何一步出错都只报错、不停表（原来 syncTouchUI 一抛错，渲染就永远不执行了）
   try { syncTouchUI(); } catch (e) { showRuntimeError((e && e.stack) || String(e), 'syncTouchUI'); }
   if (state !== 'play' && state !== 'win' && state !== 'lose') return;
-  const dt = Math.min(50, now - last); last = now;
+  const dt = Math.max(0,Math.min(150, now - last)); last = now;
   if (paused) {
     if (NETG.on && NETG.perf) { NETG.perf.waitingSince = null; NETG.perf.debtMs = 0; }
     if (resumeAt) {
@@ -44961,7 +44968,7 @@ function loopBody(now) {
   if (replayFrozen) return;           // 回放已收场：状态是 win 但那是「定格」用的假状态，不许再跑死亡演出
   if (endFrozen) return;              // 战绩卡开着：比赛已经结束，背后的画面 / 逻辑一并停住
   if (replayOn && (replayPaused || replayExitPending)) return; // 退出确认期间定格，取消继续
-  if (state === "play" && !REW.on && !replayOn) qAutoTick(now);
+
   // 回卷到目标帧后直接渲染，普通回放快进走下面的分支。
   if (REW.on) { rewindStepLoop(now); return; }
   // 联机断线重连（刷新页面后）：按服务器日志空跑追帧，追上前不渲染、不按 60Hz 节流（见 friend-room.js）
@@ -45002,7 +45009,9 @@ function loopBody(now) {
     const tempo = duelFilm || todoActiveDuel() ? 1 : slowmo;
     acc += NETG.on ? dt : dt * tempo * (replayOn ? replaySpeed : (todoActiveDuel() || p2On()) ? 1 : cheatSlow);
     let recovering = false;
-    while (acc >= 1000 / 60) {
+    const updateStart=performance.now();
+    let steps=0;
+    while (acc+1e-7 >= 1000 / 60 && steps++<12) {
       // 回滚模式在 netCanStep 中先纠错，再决定是否允许预测；锁步模式等待双方输入。
       const perf = NETG.on ? NETG.perf : null;
       if (NETG.on) {
@@ -45037,9 +45046,15 @@ function loopBody(now) {
       }
     }
     const perf = NETG.on ? NETG.perf : null;
-    const t0 = perf ? performance.now() : 0;
-    render();
-    if (perf) netPerfPaint(perf, now, performance.now() - t0);
+    const t0=performance.now();
+    Q_AUTO.cpuMs=t0-updateStart;
+    if (now+1>=nextPaint || state!=='play') {
+      const step=1000/Number(settings.fps);
+      nextPaint=nextPaint && now-nextPaint<step ? nextPaint+step : now+step;
+      if (!replayOn) qAutoTick(now);
+      render();
+      if (perf) netPerfPaint(perf,now,performance.now()-t0);
+    }
   } catch (e) {
     if (NETG.on && NETG.rb && NETG.rb.active) rbAbortPrediction();
     showRuntimeError((e && e.stack) || String(e), 'render');
@@ -45054,12 +45069,12 @@ let lastLoopAt = 0;                 // 上一次真正跑到帧的时刻
    120Hz 屏正好隔一拍画一次（仍是 60fps），90Hz / 144Hz 也不会掉到 45 / 72 以下。
    被跳过的拍不改 last，dt 会原样累加到下一拍，逻辑速度完全不变。 */
 const PAINT_MIN_MS = 10;
-let lastPaintAt = 0;
+let lastPaintAt = 0,nextPaint = 0;
 document.addEventListener('visibilitychange', () => {
   rafStop=false;
   lastLoopAt=last=performance.now();
   acc=0;
-  Q_AUTO.t=Q_AUTO.bad=Q_AUTO.good=0;
+  Q_AUTO.reset();
 });
 function loop(now) {
   lastLoopAt = performance.now();
@@ -45188,6 +45203,7 @@ function setPaused(v) {
   battleMenuPaused = !!v;
   if (!v) pauseReadyAt = 0;
   paused = !!v;
+  Q_AUTO.reset();
   if(v){Abyss.stopChant();stopPurpleVoice();}
   // 联机：暂停必须通知对面 —— 锁步不会自己往下跑，对面只会看到画面莫名其妙定格。
   // 恢复也要发，否则对面一直停在「对手暂停中」。
@@ -45705,6 +45721,10 @@ function battleScore(win) {
 }
 
 function resetGame() {
+  Q_AUTO.level=0;
+  Q_AUTO.reset();
+  Q_RT.eff=null;
+  nextPaint=0;
   warmModels(brawl() ? [charKey].concat(BRAWL.myTeam||[],BRAWL.foeTeam||[]) : [charKey]);
   stopPurpleVoice();
   syncFilmControls(false);lastPurityFrame=null;capturePurityWorld=false;
@@ -61809,4 +61829,4 @@ function p1Act(act) {
 renderer.redraw=()=>{
   if (battleEntitiesReady() && ['play','win','lose'].includes(state)) render();
 };
-renderer.init('canvas');
+configureRenderer();

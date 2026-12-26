@@ -19,8 +19,9 @@
           if (!gl || gl.isContextLost()) return draw(dst);
           this.device=new R.Device(gl);
           this.scene=new R.SceneRenderer(this.device);
-          this.device.resources.budget=owner.device.resources.budget*.4;
-          owner.device.resources.budget*=.6;
+          const total=owner.device.resources.capacity;
+          this.device.resources.budget=total*.45;
+          owner.device.resources.budget=total*.55;
         }
         const d=this.device;
         if (this.surface.width!==w || this.surface.height!==h) {

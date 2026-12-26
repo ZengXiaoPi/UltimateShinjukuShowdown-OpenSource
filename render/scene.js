@@ -82,7 +82,7 @@
       b[0]=Math.min(b[0],x); b[1]=Math.min(b[1],y);
       b[2]=Math.max(b[2],x); b[3]=Math.max(b[3],y);
     }
-    submit(rect,style,mode=[0,0,0,0],tex,uv,aux,m=this.getTransform(),motion) {
+    submit(rect,style,mode=[0,0,0,0],tex,uv,aux,m=this.getTransform(),motion,disk) {
       const alpha=this.globalAlpha;
       let tint=[alpha,alpha,alpha,alpha];
       if (typeof style==='string') tint=color(style,alpha);
@@ -97,8 +97,12 @@
         const [x,y,u,v,r,s]=args;
         if (args.length===4) {
           const l=(u-x)**2+(v-y)**2||1;
-          aux=[x,y,(u-x)/l,(v-y)/l]; mode=[3,0,0,0];
-        } else { aux=[v,r,u,1/(s-u||1)]; mode=[4,0,0,0]; }
+          aux=[x,y,(u-x)/l,(v-y)/l]; mode=[3,0,0,disk?1:0];
+        } else { aux=[v,r,u,1/(s-u||1)]; mode=[4,0,0,disk?1:0]; }
+      }
+      if (this.filter && this.filter.indexOf('grayscale')!==-1) {
+        mode=mode.slice();
+        mode[2]=this.filter.includes('218deg')?-1:this.filter.includes('sepia')?-2:-3;
       }
       this.device.quad(m,rect,tint,mode,tex,uv,aux,this.globalCompositeOperation,motion,
         this.skeleton && this.skeleton.bind(this,m));
@@ -118,6 +122,7 @@
       if (!src || src.complete===false || src.naturalWidth===0) return;
       const t=src.handle ? src : this.device.resources.image(src);
       const w=src.naturalWidth||src.width||t.w,h=src.naturalHeight||src.height||t.h;
+      t.used=this.device.frame;
       if (args.length===2) args.push(w,h);
       let uv=[0,0,1,1];
       if (args.length===8) {
@@ -136,7 +141,7 @@
     mask(item,add) {
       const d=this.device,gl=d.gl,n=d.target.depth||0;
       d.stencil(n,add?gl.INCR:gl.DECR);
-      d.quad(item.m,item.rect,undefined,[1,0,1,0],item.texture,item.uv);
+      d.quad(item.m,item.rect,undefined,[item.solid?0:1,0,1,0],item.texture,item.uv);
       d.stencil(n+(add?1:-1));
     }
     shape(kind,p,rule) {
@@ -146,6 +151,16 @@
       const stroke=kind==='stroke',clip=kind==='clip',m=this.getTransform();
       const style=clip?'#ffffff':stroke?this.strokeStyle:this.fillStyle;
       const [first,second]=this.commands;
+      if (!explicit && clip && first && first[0]==='rect' && this.commands.length===1) {
+        return {m,rect:first.slice(1),solid:true};
+      }
+      if (!explicit && !stroke && !clip && first && this.commands.length===1 && gradients.has(style)) {
+        const [op,x,y,r,start,end]=first;
+        if (op==='arc' && Math.abs(end-start)>=tau-.0001) {
+          this.submit([x-r,y-r,2*r,2*r],style,undefined,null,undefined,undefined,m,undefined,true);
+          return;
+        }
+      }
       if (!explicit && !clip && typeof style==='string' && !this.getLineDash().length) {
         if (stroke && first && this.commands.length>2 && this.commands.every(a=>a[0]==='moveTo'||a[0]==='lineTo')) {
           let from;
@@ -207,7 +222,7 @@
       }
       if (!box.every(Number.isFinite)) return;
       const scale=Math.max(.001,Math.hypot(m.a,m.b),Math.hypot(m.c,m.d));
-      const q=Math.min(8,2**Math.ceil(Math.log2(scale*1.25)),1010/Math.max(1,box[2],box[3],stroke?this.lineWidth*2:0));
+      const q=Math.min(8,2**Math.ceil(Math.log2(scale)),1010/Math.max(1,box[2],box[3],stroke?this.lineWidth*2:0));
       const pad=2/q+(stroke?this.lineWidth:0);
       const x=box[0]-pad,y=box[1]-pad,w=Math.ceil((box[2]+2*pad)*q),h=Math.ceil((box[3]+2*pad)*q);
       const line=stroke?[this.lineWidth,this.lineJoin,this.lineCap,this.lineDashOffset,...this.getLineDash()]:[];

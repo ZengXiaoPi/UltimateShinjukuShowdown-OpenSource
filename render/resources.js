@@ -6,7 +6,7 @@ window.GameRender = {};
     constructor(device) {
       this.device = device;
       this.gl = device.gl;
-      this.budget = (navigator.maxTouchPoints ? 96 : 256) * 1048576;
+      this.budget = this.capacity = (navigator.maxTouchPoints ? 96 : 256) * 1048576;
       this.bytes = 0;
       this.items = new Map();
       this.programs = new Map();
@@ -100,7 +100,8 @@ window.GameRender = {};
     // Bounded shelf atlas. Retire a generation only after its pending instances draw.
     tile(key,w,h,paint) {
       const size=Math.min(2048,this.device.limit);
-      const t=this.texture('atlas',size,size);
+      const large=w*h>65536;
+      const t=this.texture(large?'largeAtlas':'atlas',size,size);
       if (!t.tiles) { t.tiles=new Map(); t.x=t.y=t.row=0; }
       if (t.tiles.has(key)) return t.tiles.get(key);
       if (w>size || h>size) throw Error('Atlas tile too large');

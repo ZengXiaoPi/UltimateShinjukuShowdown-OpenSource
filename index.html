@@ -476,6 +476,10 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
      显式给它 z-index:0，保证主界面 / 面板永远画在它上面。 */
   /* 战场画布：长按不弹「选择 / 存储图片」浮层、也不被手势接管 ——
      领域对抗要靠「按住屏幕」来注入，iOS 上这些系统手势会把 touch 打断，导致按住失效 */
+  #renderMetrics { position:absolute; z-index:10; left:8px; bottom:8px; padding:6px 10px;
+    pointer-events:none; white-space:pre; color:#b8ffdf; background:#090914de; font:12px/1.5 monospace; }
+  #keysPanel .ks-item select { font:inherit; background:#171429; color:#f4f1ff;
+    border:1px solid #544776; border-radius:6px; padding:6px 12px; }
   canvas.gpu-picture {
     position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover;
     background:transparent; border:none; box-shadow:none; border-radius:0; pointer-events:none;
@@ -3154,6 +3158,7 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
   <div class="rot-btn" id="rotGo">继续游玩</div>
 </div>
 <div id="wrap">
+  <output hidden id="renderMetrics" aria-live="off"></output>
   <canvas id="cv" width="1920" height="1080"></canvas>
   <script>
   // 只阻止页面级缩放，不截断游戏多指事件或弹窗内单指滚动。
@@ -3846,10 +3851,22 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
             </div>
           </div>
 
+          <label class="ks-item"><strong>渲染模式</strong>
+            <select data-render="backend"><option value="canvas">Canvas 2D</option><option value="auto">自动</option><option value="webgl">WebGL 2（实验）</option></select>
+          </label>
+          <label class="ks-item"><strong>帧率</strong>
+            <select data-render="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select>
+          </label>
+          <label class="ks-item"><strong>特效精度</strong>
+            <select data-render="effects"><option value="high">高</option><option value="mid">中</option><option value="low">低</option></select>
+          </label>
+          <label class="ks-item"><strong>性能监控</strong>
+            <select data-render="monitor"><option value="off">关闭</option><option value="brief">简洁</option><option value="detail">详细</option></select>
+          </label>
           <label class="ks-item ks-check">
             <div class="ks-meta">
-              <strong>自动降档保帧率</strong>
-              <small>持续低帧时本局临时降一档，不改你的默认画质</small>
+              <strong>自适应画质</strong>
+              <small>优先降低装饰特效和背景刷新频率，稳定后逐级恢复</small>
             </div>
             <input type="checkbox" id="optAutoQuality" checked>
           </label>
@@ -4761,6 +4778,7 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
 <script src="render/effects.js"></script>
 <script src="render/capture.js"></script>
 <script src="render/ui.js"></script>
+<script src="render/performance.js"></script>
 <script src="render/renderer.js"></script>
 <script src="mahoraga-model.js?v=7"></script>
 <script src="rika-model.js?v=2"></script>
