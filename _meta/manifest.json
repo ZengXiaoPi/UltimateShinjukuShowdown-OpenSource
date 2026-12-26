@@ -1,0 +1,1915 @@
+{
+  "schema": 2,
+  "title": "宇宙无敌超级霹雳咒术回战",
+  "build": "offline",
+  "requested_url": "https://www.bilibili.com/toy/3avpeuj9fIhdehr3/index.html",
+  "game_iframe_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/index.html",
+  "toy_id": 44557568041984,
+  "author": {
+    "name": "知无邪",
+    "uid": 282585016
+  },
+  "page_version": "2026.12.26.1",
+  "resource_directory": "44557568041984-v149372",
+  "source_extracted_at": "2026-12-26T19:10:31+08:00",
+  "offline_build_at": "2026-12-26T19:40:48+08:00",
+  "entry": {
+    "game": "index.html"
+  },
+  "network": {
+    "external_requests_in_validation": 0,
+    "content_security_policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'",
+    "note": "Online modules, SDK and endpoints are removed. The only request API in loaded game code is same-origin XHR for local audio prefetch, skipped under file://."
+  },
+  "default_unlocks": {
+    "characters": "18/18",
+    "skins": "8/8",
+    "emotes": "52/52",
+    "titles": "9/9",
+    "difficulties": "5/5 (including 五条悟 / abyss)",
+    "huaiyu_wheel_privileges": "all available",
+    "release_clock": "abyss difficulty released locally"
+  },
+  "counts": {
+    "total_resources": 176,
+    "game_static": 173,
+    "offline_modules": 2,
+    "game_entry": 1,
+    "previous_mirror_resources": 241,
+    "removed_from_previous_mirror": 67,
+    "removed_game_modules": 16,
+    "removed_shell_files": 49,
+    "removed_source_pages": 2
+  },
+  "total_bytes": 84408651,
+  "game_static_by_media": {
+    "图片": {
+      "files": 115,
+      "bytes": 27326578
+    },
+    "音频": {
+      "files": 43,
+      "bytes": 53299531
+    },
+    "JS 脚本": {
+      "files": 15,
+      "bytes": 3419993
+    }
+  },
+  "offline_module_by_media": {
+    "JS 脚本": {
+      "files": 2,
+      "bytes": 71753
+    }
+  },
+  "scopes": {
+    "game-static": {
+      "files": 173,
+      "bytes": 84046102
+    },
+    "offline-module": {
+      "files": 2,
+      "bytes": 71753
+    },
+    "game-entry": {
+      "files": 1,
+      "bytes": 290796
+    }
+  },
+  "files": [
+    {
+      "path": "bg/HUAIYU.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 252294,
+      "sha256": "77968bc88a39ae36ab109ff8671f7668ceee422ef117c558b34673ee0a2b1d06",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HUAIYU.jpg"
+    },
+    {
+      "path": "bg/HY01.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 257872,
+      "sha256": "a4e192c62ea658e903a17a61a908826c7f078666de4673468eb9f756faa6fd42",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY01.jpg"
+    },
+    {
+      "path": "bg/HY02.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 299659,
+      "sha256": "bc77cbaf5636fc39e5a75a4763f15cfe54f73c7320d501433c73c964a5c986fc",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY02.jpg"
+    },
+    {
+      "path": "bg/HY03.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 363653,
+      "sha256": "b99b49180a521f9f5528adebf210a249d04da32d757ce9b5e300dcf5921f18bd",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY03.jpg"
+    },
+    {
+      "path": "bg/HY04.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 218718,
+      "sha256": "c33e4ce7ae25c9d5dce2c0f89049efc8adc57672ed7ed99428a44ffc38a20f0d",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY04.jpg"
+    },
+    {
+      "path": "bg/HY05.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 254804,
+      "sha256": "cbc99c4ed240d48d8392c53769e7c34ae5b4e806ee595dc79b53deaf249edec4",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY05.jpg"
+    },
+    {
+      "path": "bg/HY06.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 178490,
+      "sha256": "19e4857556ee5cbdf8dfbc3a9793c49085a34e032d692cfd480e2095ba24c717",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY06.jpg"
+    },
+    {
+      "path": "bg/HY07.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 144154,
+      "sha256": "4b77356746656a8f7882eca0dece33913e02e51c62c462e98b75eb7cf14e0150",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY07.jpg"
+    },
+    {
+      "path": "bg/HY08.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 222690,
+      "sha256": "3f0d3e43fb4dd74a7e59d923c52b39467103a9a9c3cb97e576cfa357df60c69e",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY08.jpg"
+    },
+    {
+      "path": "bg/HY09.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 151662,
+      "sha256": "5ba7d344d5bb44d11693a65c145b46d711396c3a326659c663f71b4f05515dc8",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY09.jpg"
+    },
+    {
+      "path": "bg/HY10.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 193027,
+      "sha256": "e3b4571af8c7785ae1fbebe47034c69fe1007c9d15dd29774071aaf0cff93655",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY10.jpg"
+    },
+    {
+      "path": "bg/HY11.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 148754,
+      "sha256": "c02be1117350e9b8b854a08845d11c6562924770a0bd24678c954c1d3f9384ba",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY11.jpg"
+    },
+    {
+      "path": "bg/HY12.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 143351,
+      "sha256": "fea079134b68c8dd4173dd6e351d34b8730084359828519fd7024264d58cb733",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY12.jpg"
+    },
+    {
+      "path": "bg/HY13.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 228073,
+      "sha256": "5c8fd3795c70496211f672c349ebc4aab35a11e72347c791d8c248ebb6647c90",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY13.jpg"
+    },
+    {
+      "path": "bg/HY14.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 215970,
+      "sha256": "05f743f4ccec8cb670c8aed66f199ebc943345b55ad2070d382ba27fa8925f42",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY14.jpg"
+    },
+    {
+      "path": "bg/HY15.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 235340,
+      "sha256": "535390e30f9d0552af2f376a23e13b160c7b6fb21e6f6958cd34c135edc2d830",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/HY15.jpg"
+    },
+    {
+      "path": "bg/SEGU.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 274863,
+      "sha256": "fbb074fe27d3e4c87315c48f2e923947914dc4a6c209b6a18f8715fb3ac77cea",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/SEGU.jpg"
+    },
+    {
+      "path": "bg/SIMIE.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 336410,
+      "sha256": "0eecfb7d26af3d28961920f3844bbd3fff987b6b8a0195ffeddd317ae6e00a14",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/SIMIE.jpg"
+    },
+    {
+      "path": "bg/XINSU.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 415157,
+      "sha256": "17da2ef94fcdd433f154c007b3e291c21ae703ebb12f393d4709e98b2a393322",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/XINSU.jpg"
+    },
+    {
+      "path": "bg/baojun-de-shengli.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 175310,
+      "sha256": "f27d62222789912da20f24d9a7d1ac9911a13c910ce02eea9ff2274b756699a1",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/baojun-de-shengli.jpg"
+    },
+    {
+      "path": "bg/gaozhuan-jiejie.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 420916,
+      "sha256": "36d13f2118b88171c0326e232679c9f258839bacaa53c12c350346c363ae07ed",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/gaozhuan-jiejie.jpg"
+    },
+    {
+      "path": "bg/hongxinggong.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 320673,
+      "sha256": "4871364a10543c109d376978af78aca5b12fe1bed520a2073c3ec2e954f4b03e",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/hongxinggong.jpg"
+    },
+    {
+      "path": "bg/huaiyu-buzhe.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 238450,
+      "sha256": "4f176e50ad98113d30b2889f0c466066603c3c7ecd1e87603cbd21394126e5a3",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/huaiyu-buzhe.jpg"
+    },
+    {
+      "path": "bg/huaiyu-yuzhe.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 141258,
+      "sha256": "0c1696cf223973576210c2a1eb2592398aab0841ad015ca8bd9a8f3c5fe7f9eb",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/huaiyu-yuzhe.jpg"
+    },
+    {
+      "path": "bg/panxing-changlang.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 280897,
+      "sha256": "a71c13424c548d1cf01d2ce96808c8ca6946ae413343cbec9eecd3c0642b4c56",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/panxing-changlang.jpg"
+    },
+    {
+      "path": "bg/panxingjiao.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 90328,
+      "sha256": "51227ff957ca5c1cb4601a148557f22a59d31c3c95d4f2e443ebe8ec30f7a1b8",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/panxingjiao.jpg"
+    },
+    {
+      "path": "bg/title.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 734475,
+      "sha256": "08cbb285ed83f9c3e896d5d7b307ce25050ce7b4689280735b246118e29302ce",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/title.jpg"
+    },
+    {
+      "path": "bg/zuiqiang-zhi-si.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 242743,
+      "sha256": "97c6c36149276e05f79e26e2888d29e30cd617205562b1a64ccd78b53cc248c9",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bg/zuiqiang-zhi-si.jpg"
+    },
+    {
+      "path": "bgm/01-yuai.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2134649,
+      "sha256": "f2c3245823ed3f298928f54ce4a46265e8d998107195d9e6f75fc8c43f4ce9bd",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/01-yuai.m4a"
+    },
+    {
+      "path": "bgm/02-xinsiyanhuo.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3562399,
+      "sha256": "39d7760b1edc45c6bfc495ca551ad2a8444f19f0e8de01e1f73a64784e9631e4",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/02-xinsiyanhuo.m4a"
+    },
+    {
+      "path": "bgm/03-allmypeople.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2990728,
+      "sha256": "cba2738a24995476391931d36ce6a61203dbb80e83d91a1354cecd37727a5d48",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/03-allmypeople.m4a"
+    },
+    {
+      "path": "bgm/04-ruguoke.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2118183,
+      "sha256": "d380d8baa51233fd48e5f10b3e24cf4e1926af98e4f388ce8b5ef1293976f29e",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/04-ruguoke.m4a"
+    },
+    {
+      "path": "bgm/05-run-free-dj.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1326952,
+      "sha256": "7fcf1acedee87d0e1c1bda9788449a2fa2c96efe77f69554e91f0c98f86e3d85",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/05-run-free-dj.m4a"
+    },
+    {
+      "path": "bgm/06-favela.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2096141,
+      "sha256": "c236d2c8e9b93c126762bf897022c40815b8878b7157b2400e8689dcaf320318",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/06-favela.m4a"
+    },
+    {
+      "path": "bgm/07-huanzhou.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1538484,
+      "sha256": "1e2b87615ac2e66cc0d5ee8d57d0a824028b340c4a0b829862da1d742a0d35f9",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/07-huanzhou.m4a"
+    },
+    {
+      "path": "bgm/08-unicube-funk.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1878330,
+      "sha256": "f24bfbead644275c6065be7216e77180b50541046e59f5d46a9f1fdff4670bc3",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/08-unicube-funk.m4a"
+    },
+    {
+      "path": "bgm/09-specialz.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3820106,
+      "sha256": "23d18db276389a1a6fd373336c41739313297a1e7c990207e43e904e7c90e1e7",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/09-specialz.m4a"
+    },
+    {
+      "path": "bgm/10-aizo.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3524079,
+      "sha256": "312973946c200b2a7f86a172b5fb7b1deb6b35081f1f72455a5f330ee0fa8775",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/10-aizo.m4a"
+    },
+    {
+      "path": "bgm/11-mahoraga.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2171787,
+      "sha256": "9a9beebfd5677857173edeae93f32d542f9276f911d39ae24727e1055d7f81c7",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/11-mahoraga.m4a"
+    },
+    {
+      "path": "bgm/12-yuai-sifeng.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2080109,
+      "sha256": "511bd17dc6e39de5b4893bbd185b9c710c179a4a63ad4dd76cebc99dc2e4fdb9",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/12-yuai-sifeng.m4a"
+    },
+    {
+      "path": "bgm/13-aoisumika.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3216902,
+      "sha256": "41cd358390c1bb8e24e7ad23b839220e228432da20c6aef394e335d88836a6d7",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/13-aoisumika.m4a"
+    },
+    {
+      "path": "bgm/14-hy-our-mission.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2024654,
+      "sha256": "29a78ef3995bb53fc245cd5dffd9ff68f1b73850bfd66462f50b9270b3119b36",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/14-hy-our-mission.m4a"
+    },
+    {
+      "path": "bgm/15-hy-toji.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2241880,
+      "sha256": "37cac6aa58d46d831755e433ff8717160d4cc354899716fffb542d5c6e5b8bfe",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/15-hy-toji.m4a"
+    },
+    {
+      "path": "bgm/16-hy-limitless.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2059352,
+      "sha256": "bc17c84ea7a2b7ca9e3a0fe226fa88131eae60fa0aafb8e3eb592ce1d3f586cf",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/16-hy-limitless.m4a"
+    },
+    {
+      "path": "bgm/17-hy-attack.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1584986,
+      "sha256": "82e0322d5b1736ad6ccdcd3df2a7e599686e3f9ac513aafc326d6165ad9b51a0",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/17-hy-attack.m4a"
+    },
+    {
+      "path": "bgm/18-hy-tamaori.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1340504,
+      "sha256": "151c16b4c448e253e7d817850582008780ffdfeb81db695f4ed74970210f4816",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/18-hy-tamaori.m4a"
+    },
+    {
+      "path": "bgm/19-hy-issho.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2152448,
+      "sha256": "66d518c67d7c9c6371676b10e53c0a46299abc17aac668b08083773fab6c45b9",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/19-hy-issho.m4a"
+    },
+    {
+      "path": "bgm/20-mega-phunk-bomb.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 899848,
+      "sha256": "5974f29e31a34683e08eb0646e71933558120b90b178256adfdd4a17e9f519ab",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/20-mega-phunk-bomb.m4a"
+    },
+    {
+      "path": "bgm/21-haiyuni.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 634184,
+      "sha256": "b33cde1159b85daf03fc625eb8180d1a1b4b4cfa25ccebc4457e7e73022c7694",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/21-haiyuni.m4a"
+    },
+    {
+      "path": "bgm/22-todo.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1457082,
+      "sha256": "d8d318c44ac1a68556b7504857083d740943548d8abfa1d52f747f4a5cfc5b39",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/22-todo.m4a"
+    },
+    {
+      "path": "bgm/23-mi-respirar.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 666127,
+      "sha256": "fa6209b67aa266928307e3711f89e6b2c125bda79b1615f9d9607d1e7bcef0bb",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/23-mi-respirar.m4a"
+    },
+    {
+      "path": "bgm/24-jiuwanzi-dj.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 1168200,
+      "sha256": "c31590fdeb5835cce11abb3cc8623eabc9ba221470311747b3b3c98ea343de8f",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/24-jiuwanzi-dj.m4a"
+    },
+    {
+      "path": "bgm/25-bandianxin.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2099180,
+      "sha256": "a16448de1549ac28fc37b7b57f23b206237b3600cc9e55e32520cf0119d3afdd",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/25-bandianxin.m4a"
+    },
+    {
+      "path": "bgm/todo-duel.m4a",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 135334,
+      "sha256": "b55fb9097c000a1e275736af4cdef65737e5da93fc3002e7e659b1afdb961862",
+      "content_type": "audio/mp4",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/bgm/todo-duel.m4a"
+    },
+    {
+      "path": "boot-loader.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 5062,
+      "sha256": "c86087695f1e50a55f0a42bdf19edc705dd3c88689ca0a03154042fad5fb951e",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/boot-loader.js"
+    },
+    {
+      "path": "fx/abyss-art.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 11737,
+      "sha256": "3dc8853a43404debc0bc26239ef8ec223c705a6b8656a920da07fd51c6e88ced",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/abyss-art.js"
+    },
+    {
+      "path": "fx/abyss.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 22041,
+      "sha256": "24a78cff5bbfec92338c2fa74e4209b03f9d2296b7c333458314614ff5b73484",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/abyss.js"
+    },
+    {
+      "path": "fx/agito.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 9100,
+      "sha256": "ca013c04422f343e997a07e6e7657fb69559cfc9099c0818f5ce09e38c8fe911",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/agito.js"
+    },
+    {
+      "path": "fx/clash24-full.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 690302,
+      "sha256": "6518227654e2beb75307dd5d85892f23260010518e1e4f1b990b6a297f069e21",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/clash24-full.mp3"
+    },
+    {
+      "path": "fx/emote/e1.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 116421,
+      "sha256": "d777f17bd5e5a609330fad7ef14dae8e6300e2302bec4b90c341b1dee73bfcb9",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e1.png"
+    },
+    {
+      "path": "fx/emote/e10.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 118337,
+      "sha256": "fa8c644169cd6502c565586f7a2cd3658f190f2c42b27c1582e621e6bfa6003c",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e10.png"
+    },
+    {
+      "path": "fx/emote/e11.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 147504,
+      "sha256": "eb8fd9455fd4bb89dbb3db79b7c6f19815111481f354e44093c6e9fc3995fcd0",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e11.png"
+    },
+    {
+      "path": "fx/emote/e12.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 136302,
+      "sha256": "530c92cde5b52caa94bbdffe580719ddbcdec701367bc395b3145173b3a331b6",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e12.png"
+    },
+    {
+      "path": "fx/emote/e13.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 135082,
+      "sha256": "77a693f6a735a156199f867040d1ccfbb63d2c4e11485e6083fe664af6906d59",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e13.png"
+    },
+    {
+      "path": "fx/emote/e14.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 122183,
+      "sha256": "5d2f1053982ed4d07530c3eca2d36a8129b2a2f0644a70cc1b29397875ede70a",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e14.png"
+    },
+    {
+      "path": "fx/emote/e15.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 161530,
+      "sha256": "01016d427e11dd11ff36c5526ffb35f573e9a6c98607f40f412aa416ec1785a1",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e15.png"
+    },
+    {
+      "path": "fx/emote/e16.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 145110,
+      "sha256": "7c33d7ffc32227cf5ae821410d41882f0f3caf5d1d6efbca78b0a883cd3b6e46",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e16.png"
+    },
+    {
+      "path": "fx/emote/e17.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 135356,
+      "sha256": "1269df030b309df1727a64c6d7544a7cf5450c67b340a45a956bea9c0101bb38",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e17.png"
+    },
+    {
+      "path": "fx/emote/e18.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 165395,
+      "sha256": "0659983ca190271647c16499e3541ec4083648d43938d414ef45cd18c6a4c166",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e18.png"
+    },
+    {
+      "path": "fx/emote/e19.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 154319,
+      "sha256": "8ca053ec171e326904472fdaf1db580c6583e8c9d71c66b1e5e11ace6d44b2ce",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e19.png"
+    },
+    {
+      "path": "fx/emote/e2.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 107532,
+      "sha256": "ddefd518d5cd33d86d07b61adbc9a371ae99c2ba49cbece4e95454ff313e2928",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e2.png"
+    },
+    {
+      "path": "fx/emote/e20.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 145203,
+      "sha256": "caf05b4e0eddad2b7ebffc56067c2231f6818c193af582cdb556cb951d2ae0f1",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e20.png"
+    },
+    {
+      "path": "fx/emote/e21.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 85880,
+      "sha256": "787c96b7ff390ad72d8554108f02c89d24de17fd9216b8f4ad40a41e420b0bd4",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e21.png"
+    },
+    {
+      "path": "fx/emote/e22.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 154583,
+      "sha256": "5c9806e62c99a5a06a9b40e27d7c33e195fa7e1ca6103c41a990e48479a171a7",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e22.png"
+    },
+    {
+      "path": "fx/emote/e23.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 101331,
+      "sha256": "33876861a34cd065b2d4d50211d1b9c540313fc3b5961f99d371229f66500074",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e23.png"
+    },
+    {
+      "path": "fx/emote/e24.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 126450,
+      "sha256": "034d935689398d5a8805c4e57bbfa3b33b6e33dfca40d086a2aa9f3fd36473da",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e24.png"
+    },
+    {
+      "path": "fx/emote/e25.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 132311,
+      "sha256": "23d15adabf88feee23985de2ad35f2303cc18f335dc52af8954ea4bd08e03f03",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e25.png"
+    },
+    {
+      "path": "fx/emote/e26.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 116293,
+      "sha256": "06db2eb0b92eb1fbaee8bdf342b2c0a8920c3a776e9254e6264b6eeacf7fa2d1",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e26.png"
+    },
+    {
+      "path": "fx/emote/e27.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 124206,
+      "sha256": "cdb123736a71bd5249208b5eca32e874fcdd86abb8ce63b98a9c205e556bc68f",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e27.png"
+    },
+    {
+      "path": "fx/emote/e28.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 119973,
+      "sha256": "6eb89b2ca1934be1e9c5baf099d4fa559e94fbbcb8f2e49971e1eab39a480b4b",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e28.png"
+    },
+    {
+      "path": "fx/emote/e29.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 133495,
+      "sha256": "877c88a8ec210fb8b835115c067c2fe289f4197ae65ca10d58f7f4e159d69793",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e29.png"
+    },
+    {
+      "path": "fx/emote/e3.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 119803,
+      "sha256": "f240f671f7a114192cbdfc1281f2b371f7b8ca3ed44fc74905f7bf6872574ff1",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e3.png"
+    },
+    {
+      "path": "fx/emote/e30.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 141284,
+      "sha256": "0b4bc9946ba290dabfbc79465faf6fc47a5a5baca124a47b75006c14ed0c8782",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e30.png"
+    },
+    {
+      "path": "fx/emote/e31.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 125283,
+      "sha256": "12395dca3034c57a62c3865802d5433af16fd6ad861205656a1dd02dcce9a9ad",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e31.png"
+    },
+    {
+      "path": "fx/emote/e32.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 139752,
+      "sha256": "f2ea0d7e04a294baa479cab02605bd998d3fd37c7cd8e80b7ac8b46abe18fa03",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e32.png"
+    },
+    {
+      "path": "fx/emote/e33.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 130278,
+      "sha256": "2ea94f61ac21eb476ad4754db9dd2ece53bc5cfeb5cf788f49496388338d82be",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e33.png"
+    },
+    {
+      "path": "fx/emote/e34.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 125997,
+      "sha256": "da3f21ea4fc50b32c7f725c8db730f80818681c95ddb4d194b240916e73f5ebc",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e34.png"
+    },
+    {
+      "path": "fx/emote/e35.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 111761,
+      "sha256": "7968e46359e0fe2bba7b1e828b3987aa40a687de4f452fdc243edffae309bda3",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e35.png"
+    },
+    {
+      "path": "fx/emote/e36.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 125243,
+      "sha256": "5c7935493e46f20eb1466215d82debca577bb09f80c93452a185a2fa66278de3",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e36.png"
+    },
+    {
+      "path": "fx/emote/e37.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 130921,
+      "sha256": "0361f9b739ac7c127a3e5c9c921b356ee3353c182173999efa5aef72b0862691",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e37.png"
+    },
+    {
+      "path": "fx/emote/e38.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 131865,
+      "sha256": "f32d1dee6a1c04c0c428892b9c9aaa432e48f2929bc525c0c6be1a27b819c706",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e38.png"
+    },
+    {
+      "path": "fx/emote/e39.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 214958,
+      "sha256": "bedf179369a504e96a3a124dac98d38f2d82329674e5c3b162a449942dc24d79",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e39.png"
+    },
+    {
+      "path": "fx/emote/e4.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 108529,
+      "sha256": "27f48e1d70ffe387b7606801b35734a85be28b016cd85485ab86c78ea411aab0",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e4.png"
+    },
+    {
+      "path": "fx/emote/e40.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 204363,
+      "sha256": "a881752aa6de018bbb069bddf128bd383a5a6d446fc2bc5d26f91459a2e59c3d",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e40.png"
+    },
+    {
+      "path": "fx/emote/e41.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 206292,
+      "sha256": "2c9208994aa849808dda28f21d39bbf1ee85119ae6d74d9fda093c930fa90681",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e41.png"
+    },
+    {
+      "path": "fx/emote/e42.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 144574,
+      "sha256": "bb6bd596c5dbf5479de3a3bd6568ee6ff7fe032c81370e195794df884e130650",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e42.png"
+    },
+    {
+      "path": "fx/emote/e43.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 159401,
+      "sha256": "20879fda945c414ba1fe99f40741c402f1dda9ad043739db6c197aa419901519",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e43.png"
+    },
+    {
+      "path": "fx/emote/e44.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 146066,
+      "sha256": "2ae0dae7b9984c7bcc07351f6937e3e1ca76b199c6fdc5cc6ce7e13389fe9905",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e44.png"
+    },
+    {
+      "path": "fx/emote/e45.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 140821,
+      "sha256": "afc742eb98a8d1aefcdb7f839ddc496aa94a31c734e11b191a00d1aeb7d9c6f1",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e45.png"
+    },
+    {
+      "path": "fx/emote/e46.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 158429,
+      "sha256": "ee88b27c05a132d91bc5a58a8fae9f818de3b13924e187109fcb48bc236b1890",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e46.png"
+    },
+    {
+      "path": "fx/emote/e47.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 138518,
+      "sha256": "4872b52837399a69a0a2b08fd7294f51e660290cba51f1f332d408a6bfdec493",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e47.png"
+    },
+    {
+      "path": "fx/emote/e48.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 164246,
+      "sha256": "8eef90ce1f89b680fc37975bc620e82bb0ce9efcbc1d4252f89881a6a7033e1b",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e48.png"
+    },
+    {
+      "path": "fx/emote/e49.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 158590,
+      "sha256": "db0c12db401ddde5cbb8adf8235c8c3ae3524776951d49436f5c9239764eff0b",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e49.png"
+    },
+    {
+      "path": "fx/emote/e5.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 130108,
+      "sha256": "339b274b4fd69e5af68527153fdc58331d6db4e55b49196a7670e09aebb8eab1",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e5.png"
+    },
+    {
+      "path": "fx/emote/e50.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 96201,
+      "sha256": "5317f5969d347d8c544a7ace7a2ceb34ffc856cb6532084eaf51c5f7765fb1ff",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e50.png"
+    },
+    {
+      "path": "fx/emote/e51.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 111429,
+      "sha256": "abef44a2daf44eb01cd775b4c5613ef6b7709de3fd2ad9c1abf39997e398f823",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e51.png"
+    },
+    {
+      "path": "fx/emote/e52.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 116433,
+      "sha256": "e0df7ee8206517f76f68ef58ae775c84834ca3f11b33e747ff14480df729e40d",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e52.png"
+    },
+    {
+      "path": "fx/emote/e6.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 118523,
+      "sha256": "72d9b63fc347a54c2c947e4f6a8f03f80a9e0a35832e5860e978d89101867a94",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e6.png"
+    },
+    {
+      "path": "fx/emote/e7.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 125983,
+      "sha256": "c6bb765aa8c0a211dc42de365b1bef5df053a355936e4e5d70c1004b0c7d3073",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e7.png"
+    },
+    {
+      "path": "fx/emote/e8.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 121974,
+      "sha256": "606d178d362390bcc458d932babcaf6667b0556eace25d0a2071b8ecf4a0120c",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e8.png"
+    },
+    {
+      "path": "fx/emote/e9.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 148100,
+      "sha256": "c6016792db8720701e901674251385bcd0e0e86aefa1b886c63a6b3961f31cf8",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/emote/e9.png"
+    },
+    {
+      "path": "fx/finale.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 53504,
+      "sha256": "9a5ea0276325c933a614adbdd2cf04200741ec81468525ee29a91a9d85293f2d",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/finale.js",
+      "note": "离线构建：全部称号默认解锁（含「唯我独尊」）；移除云档同步与包月文案。"
+    },
+    {
+      "path": "fx/gojo-cat-vfx.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 8544,
+      "sha256": "c12d1d838c3a95fdf910d3ba307049fdf5bd74380d22f0b8c265c23294b72a89",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/gojo-cat-vfx.js"
+    },
+    {
+      "path": "fx/gojo-cat.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 8103,
+      "sha256": "2153980ece1e94d20772d1ade332c76112a1ae6b28248d09140a843d7578c2e2",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/gojo-cat.js"
+    },
+    {
+      "path": "fx/kamutoke.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 17399,
+      "sha256": "de5520e5e9f0a8e22597364ce5389041941fa3820e002981a98d273cc843c254",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/kamutoke.js"
+    },
+    {
+      "path": "fx/title-art.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 8890,
+      "sha256": "ebce02b540084c80aafa169a00c0060ec222b0bb470580a50b65edd68c34ee3d",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/title-art.js",
+      "note": "离线构建：专属称号说明改为「离线版默认解锁」。"
+    },
+    {
+      "path": "fx/toji_spear.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 376885,
+      "sha256": "6aa7b369e0fb760be55f9edb7f84bf8e35cae11b79c74f802f3e57cea910855d",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/fx/toji_spear.png"
+    },
+    {
+      "path": "game.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 2962138,
+      "sha256": "08fe68c38ff12c39315232cb552bc679c2cde07f6176ce10e66b8c54c1329452",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/game.js",
+      "note": "离线构建：角色与皮肤门槛直接通过；分享提示去掉作者外链；file:// 下跳过本地音效 XHR 预取。"
+    },
+    {
+      "path": "huaiyu-story.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 176779,
+      "sha256": "00ea9b6f5a30f2580f37d10512b42c6efe48357785a45559a39da6903aaf9edc",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/huaiyu-story.js",
+      "note": "离线构建：移除关注/充电探测与云档保存；命运轮盘特权默认全部可用。"
+    },
+    {
+      "path": "kard/choso.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 170556,
+      "sha256": "5183c20ae46cfbc692a7503533bc079e35a1d46331a41c39ae7273fbb5c3e9b4",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/choso.jpg"
+    },
+    {
+      "path": "kard/geto.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 307252,
+      "sha256": "e8ed359855ca41291de3b011c0b568b4b184657d5878d6e38849f46d2ec72403",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/geto.jpg"
+    },
+    {
+      "path": "kard/gojo.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 853927,
+      "sha256": "927ab90dbfb0e101dae07ff1440428313d7614da4b4011b080da202ac5dd1062",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/gojo.jpg"
+    },
+    {
+      "path": "kard/gojo2.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 791446,
+      "sha256": "dc032fc149730f332dd0a4c7bef66c6a0af92000e3a181d060da921d9a4bb247",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/gojo2.jpg"
+    },
+    {
+      "path": "kard/gojo3.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 905300,
+      "sha256": "6f70c88e6e8a3de5392889fa31c8a530b9fa415e185e17666c293e65a137e2f5",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/gojo3.jpg"
+    },
+    {
+      "path": "kard/gojo4.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 919483,
+      "sha256": "ba8667a3893c17ec3f44b8075358b4fa6791989b6d2d7685f3a1ae0de7b9517f",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/gojo4.jpg"
+    },
+    {
+      "path": "kard/higuruma.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 229737,
+      "sha256": "d20fb1839dae16e811311cb871a184c7d5fff7a849faa488e138d7c67d5f6b55",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/higuruma.jpg"
+    },
+    {
+      "path": "kard/itadori.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 199448,
+      "sha256": "5dc4510fc72b81ca9038255d19a051c5eacc9a60bcb273842ac6892c62d9e0ec",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/itadori.jpg"
+    },
+    {
+      "path": "kard/jogo.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 257080,
+      "sha256": "755cfb003493c4c9c42b7143a26daf59ed54ab365959d3d51deccdfec5b3b355",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/jogo.jpg"
+    },
+    {
+      "path": "kard/kashimo.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 244499,
+      "sha256": "68105afacd675343e2f5239ddfb05c7cdd251c6de041b31596c2d0a474cdc542",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/kashimo.jpg"
+    },
+    {
+      "path": "kard/kasumi.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 220348,
+      "sha256": "03f35a2d211aac01fbe023ae3fcf88ce9902d95e81bd5794b7d18b1834feee92",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/kasumi.jpg"
+    },
+    {
+      "path": "kard/kasumi2.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 253387,
+      "sha256": "4855c7abe6fab30fb60519ca0a4a9b5c3208a313ed8857bc394b42663d82f288",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/kasumi2.jpg"
+    },
+    {
+      "path": "kard/kasumi3.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 303521,
+      "sha256": "c58113846452493eae910474a6af7a95144d5bfa83abfb05c85fb0ac93a2f31a",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/kasumi3.jpg"
+    },
+    {
+      "path": "kard/kinji.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 203834,
+      "sha256": "3ac4c6b4a1c98c7f2c2bc6dcfc1eed76b98419848ce09755c995fd58fdf93f4e",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/kinji.jpg"
+    },
+    {
+      "path": "kard/mahito.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 205721,
+      "sha256": "f94914f579ecd3ac532545da31620ff9a27f049325c909df81ca031e4f860746",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/mahito.jpg"
+    },
+    {
+      "path": "kard/megumi.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 425060,
+      "sha256": "3374ddf63819469879e719af779e1b472880ef3f80149976fe9025da80b19822",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/megumi.jpg"
+    },
+    {
+      "path": "kard/naoko.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 385225,
+      "sha256": "15156d170d496b37032e84106580c0d606075dbcb1e89a25bc9f759b6206bb6f",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/naoko.jpg"
+    },
+    {
+      "path": "kard/naoya.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 186819,
+      "sha256": "3e8086cebc32f7c6302065d5a9f23e361df524029e4ebd69a7e74cb07fedd3dd",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/naoya.jpg"
+    },
+    {
+      "path": "kard/okkotsu.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 225874,
+      "sha256": "2d46b1f675f65a74294eda0c0804df5995868701299d31dac52137ff6b4dd09b",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/okkotsu.jpg"
+    },
+    {
+      "path": "kard/sukuna.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 203019,
+      "sha256": "d7788dcf6a365d0101c013f896c9911c0a64522eb1342fac7f6d397f7c9db66b",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/sukuna.jpg"
+    },
+    {
+      "path": "kard/todo.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 193792,
+      "sha256": "205faeba3d0d20c881f870cc6ecbfc5df6e3619744245130dbe474ca54d340e1",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/todo.jpg"
+    },
+    {
+      "path": "kard/todo2.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 320242,
+      "sha256": "0c931f88c8db62613596c16deda47f0b4a83064f08bcd438a135b17fe901f6b4",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/todo2.jpg"
+    },
+    {
+      "path": "kard/toji.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 169060,
+      "sha256": "cb1885e244be556b811ff6e58c372477a6a4fc7d06966f5338f0f86d7a10b993",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/toji.jpg"
+    },
+    {
+      "path": "kard/uraume.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 210253,
+      "sha256": "bf3b70b4d85c11d3546b994adb23314431e49d8127ca4cbb0891591089abd04f",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/uraume.jpg"
+    },
+    {
+      "path": "kard/yuki.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 269606,
+      "sha256": "607f468d0d5b7c082888d96c0cbe9de692e41e834f6b165af9f82e63ef5b7b56",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/yuki.jpg"
+    },
+    {
+      "path": "kard/yuki2.jpg",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 293960,
+      "sha256": "febd2052aebbda8508d702003e263d222dd3823d303cb972d165eb2014a359cc",
+      "content_type": "image/jpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/kard/yuki2.jpg"
+    },
+    {
+      "path": "mahoraga-model.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 6814,
+      "sha256": "7e8aab9287ccb18abdd6998dd4176d63721f94b70322d67953acf339e1429c13",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/mahoraga-model.js"
+    },
+    {
+      "path": "npc/fuhei-shener.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 263212,
+      "sha256": "c8a9adb0dfd835be2254fff793527d56232b20c0bd70c9dc629e99768e1a1460",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/fuhei-shener.png"
+    },
+    {
+      "path": "npc/gaozhuan-wutiaowu.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 230036,
+      "sha256": "472754d0b0ecc1b77a7116e5360a930f8c9025b6d9a533c886a14ce69356688f",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/gaozhuan-wutiaowu.png"
+    },
+    {
+      "path": "npc/gaozhuan-xiayoujie.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 216691,
+      "sha256": "52c75e1355545e724f263d1c9c705c31d18346f393a7785e81fa81f98cf00137",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/gaozhuan-xiayoujie.png"
+    },
+    {
+      "path": "npc/heijing-meili.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 227143,
+      "sha256": "1016870ef191c95dc4b14b90af537ffaac70e6abb75220d3e3f181ee20f8a2da",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/heijing-meili.png"
+    },
+    {
+      "path": "npc/mahoraga-reference.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 735093,
+      "sha256": "269f9aef662b338e180ab05ec6b3115969a6ecdc25af0c9d0c16d66a4e425c9c",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/mahoraga-reference.png"
+    },
+    {
+      "path": "npc/rika-closed.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 885089,
+      "sha256": "79b9c659abfa4cca813210a5b47afde54c5f38afca85470823a268fcf62c73d4",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/rika-closed.png"
+    },
+    {
+      "path": "npc/rika-open.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 943421,
+      "sha256": "fc609b44ab55a92bf98d253dd2cbc434ec8baab5466a4621856d1788015fbe8d",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/rika-open.png"
+    },
+    {
+      "path": "npc/tianneilizi.png",
+      "scope": "game-static",
+      "media": "图片",
+      "bytes": 240047,
+      "sha256": "af8eabdccdb471d829e34371dbcc4f91aa4c5797cd71ec3961d4d78f9318f855",
+      "content_type": "image/png",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/npc/tianneilizi.png"
+    },
+    {
+      "path": "rika-model.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 3228,
+      "sha256": "f3841425f47ce4c9d3397702c34a1eb6a0943d80281eeb638f4db49ed029dd04",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/rika-model.js"
+    },
+    {
+      "path": "sfx/gojo-cat-purple-clear.wav",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 464044,
+      "sha256": "0d59249d86b146381f6bb49cafeb01827cdb319fc64fbcf289a79aea26295db3",
+      "content_type": "audio/wav",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/gojo-cat-purple-clear.wav"
+    },
+    {
+      "path": "sfx/gojo-purple-chant.wav",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 464044,
+      "sha256": "9eb2ec30a219c5e3167f3f4f753ede0862095841018e15b5dd835f64650587b5",
+      "content_type": "audio/wav",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/gojo-purple-chant.wav"
+    },
+    {
+      "path": "sfx/miwa-flash.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 20739,
+      "sha256": "88d42fdfbdc0fdf720cbcf02cb594a2b32c4dd3fe86df46b0db5a5f3781ab601",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/miwa-flash.mp3"
+    },
+    {
+      "path": "sfx/miwa-parry.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 7148,
+      "sha256": "0a48dbe784fdb5fb8a0579d6138c707edf127e7ec313779501713edeb38d9528",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/miwa-parry.mp3"
+    },
+    {
+      "path": "sfx/sukuna-chant-1.wav",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 171980,
+      "sha256": "f86ffbc313e09a2fefb1f6e705c715b05cc4753415de801ccca17dfe6b7bf2d4",
+      "content_type": "audio/wav",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/sukuna-chant-1.wav"
+    },
+    {
+      "path": "sfx/sukuna-chant-2.wav",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 213852,
+      "sha256": "b2ffe293ffd1e3142853837faa317a3fec427d5c7b90451b34a040ecc0471c0a",
+      "content_type": "audio/wav",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/sukuna-chant-2.wav"
+    },
+    {
+      "path": "sfx/sukuna-chant-3.wav",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 301464,
+      "sha256": "cf8a365d126c8d5e154cbae1e790951805f5618557ef5f2651d75d0327c189a8",
+      "content_type": "audio/wav",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/sukuna-chant-3.wav"
+    },
+    {
+      "path": "sfx/todo-clap.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2132,
+      "sha256": "d903ef61cefada55387752ef59c36951addd247403f4da7685ee4974627435e9",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/todo-clap.mp3"
+    },
+    {
+      "path": "sfx/uraume-breath.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3308,
+      "sha256": "484ade38099cde90974143c47a5fc52f0b94429c0e5a879bdd3aa80ac0cbdd0d",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-breath.mp3"
+    },
+    {
+      "path": "sfx/uraume-crack.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2348,
+      "sha256": "d7ecc4a4b4e3caf9aa70c8dcdebe9fcf0200e9dbb73100b54dac12f3e50faa04",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-crack.mp3"
+    },
+    {
+      "path": "sfx/uraume-fall.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 4844,
+      "sha256": "ecbc6b99e08c4df0720c64d59f683337994fd155eb11a7b8ef9e9c44e6331a23",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-fall.mp3"
+    },
+    {
+      "path": "sfx/uraume-field.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 18224,
+      "sha256": "90fada144fbeaf6fdc028313fb582e7590b6719bc7258bcbbbf2ef098673bc1b",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-field.mp3"
+    },
+    {
+      "path": "sfx/uraume-rush.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3884,
+      "sha256": "2ebcaaeff487ead31cd5d63689afc99ba65f838647c3f48bcaf7994769856529",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-rush.mp3"
+    },
+    {
+      "path": "sfx/uraume-step.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2550,
+      "sha256": "d7873b58178133df18c7bab50102113d837eec8ddcd7e8a693b436853623f4ab",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-step.mp3"
+    },
+    {
+      "path": "sfx/uraume-wall.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 3116,
+      "sha256": "230a9873bd9424c62802761c77b9e038a8f88234e657a199f93e0a989b4c5018",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-wall.mp3"
+    },
+    {
+      "path": "sfx/uraume-warn.mp3",
+      "scope": "game-static",
+      "media": "音频",
+      "bytes": 2924,
+      "sha256": "cb50890e21eda2a7f4af8a3b04dd4115312a4fd06b87bbdcc9cd0aa0e09c6d2b",
+      "content_type": "audio/mpeg",
+      "status": "extracted",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/sfx/uraume-warn.mp3"
+    },
+    {
+      "path": "shibuya-maps.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 45859,
+      "sha256": "e825c64cae24989ea1314ec785f7dce0be23cbb466c7d83f1f5d54bbc2bd5840",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/shibuya-maps.js",
+      "note": "本地保留的未启用章节脚本；当前页面不加载。"
+    },
+    {
+      "path": "shibuya-rogue.js",
+      "scope": "game-static",
+      "media": "JS 脚本",
+      "bytes": 80795,
+      "sha256": "2288fb848bb89879cfa8b4fbea9816640d57fead054bebfd662b02eceb46fc4e",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/shibuya-rogue.js",
+      "note": "本地保留的未启用章节脚本；当前页面不加载。"
+    },
+    {
+      "path": "offline-bridge.js",
+      "scope": "offline-module",
+      "media": "JS 脚本",
+      "bytes": 5173,
+      "sha256": "becab179ce7d314263539307eef310f3752edee9ff96cf6294eb40c818c68898",
+      "content_type": "text/javascript",
+      "status": "offline-added",
+      "source_url": null,
+      "note": "新增离线兼容层：本地全权限对象、已移除联机模块的无网络占位实现与旧全局名兼容。"
+    },
+    {
+      "path": "offline-emotes.js",
+      "scope": "offline-module",
+      "media": "JS 脚本",
+      "bytes": 66580,
+      "sha256": "dba7fd98c2da1fd9eaa10675b82f22ee89507ca75e69c811cac027c9e3ba2b5a",
+      "content_type": "application/javascript; charset=utf-8",
+      "status": "offline-added",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/net/friend-room.js",
+      "note": "从 net/friend-room.js 的表情系统提取；移除大厅/房间/WebSocket 代码，关闭商店与在线权益验证，52 张表情全部默认拥有。"
+    },
+    {
+      "path": "index.html",
+      "scope": "game-entry",
+      "media": "HTML",
+      "bytes": 290796,
+      "sha256": "b194f6348b496e53adb2d0ed06129c3ff8908fedcea9b541b421a9811b7351cb",
+      "content_type": "text/html; charset=utf-8",
+      "status": "offline-modified",
+      "source_url": "https://www.bilibilitoy.com/toy/3avpeuj9fIhdehr3/44557568041984-v149372/index.html",
+      "note": "离线构建：移除 B 站壳页、在线入口与在线脚本；加入 CSP；删除排行榜、活动/签到、表情商店、对战大厅、更新公告、云档入口与外部链接；接入离线模块。"
+    }
+  ],
+  "features_removed": [
+    "Bilibili Toy shell page, iframe wrapper and PWA assets",
+    "Bilibili toy SDK, account/author/video/charge/follow APIs",
+    "Ranking board and monthly ranking replay/upload",
+    "Online lobby, LAN multiplayer, room/WebSocket/UDP sync, rollback netcode",
+    "Activity overview, 7-day sign-in, activity shop and charge-gated rewards",
+    "Emote shop, purchase and follow/medal/charge benefit verification",
+    "Cloud archive, cloud sync and profile archive sync",
+    "External author page, video links and share upload retry",
+    "Startup server-clock fetch and date gate",
+    "Update notice dialog and its online-unlock copy"
+  ],
+  "features_kept": [
+    "Story mode (Shinjuku Showdown and Hidden Inventory)",
+    "Training mode",
+    "Culling Game single-player and local two-player setup",
+    "Local game settings, key bindings and audio settings",
+    "Local emote manager with 52 emotes and 8-slot loadouts",
+    "Local profile, titles and records archive",
+    "Local share-card rendering and fullscreen screenshot",
+    "Local save data (localStorage)"
+  ],
+  "modifications": [
+    {
+      "path": "offline-bridge.js",
+      "change": "New local compatibility layer; no network operations."
+    },
+    {
+      "path": "offline-emotes.js",
+      "change": "Emote system extracted from removed friend-room module; all emotes owned, shop and online entitlement checks disabled."
+    },
+    {
+      "path": "index.html",
+      "change": "Online markup/scripts removed; CSP added; local release state set; offline modules loaded."
+    },
+    {
+      "path": "game.js",
+      "change": "All character and skin gates bypassed locally; external share links removed; file:// skips local audio XHR prefetch."
+    },
+    {
+      "path": "huaiyu-story.js",
+      "change": "Online relationship/charge probes replaced with local full privileges; local-only ending persistence."
+    },
+    {
+      "path": "fx/finale.js",
+      "change": "All titles unlocked; cloud sync UI and charge wording removed."
+    },
+    {
+      "path": "fx/title-art.js",
+      "change": "Special title requirement text changed to offline default unlock."
+    }
+  ],
+  "removed_from_previous_mirror": {
+    "total": 67,
+    "breakdown": {
+      "online_or_gamification_game_modules": 16,
+      "bilibili_shell_files": 49,
+      "raw_shell_pages": 2
+    }
+  },
+  "validation": {
+    "report": "_meta/validation.json",
+    "preview": "_meta/preview.png",
+    "checksums": "_meta/SHA256SUMS"
+  }
+}

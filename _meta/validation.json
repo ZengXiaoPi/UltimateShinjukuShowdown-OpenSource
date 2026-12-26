@@ -1,0 +1,249 @@
+{
+  "build": "offline",
+  "testedAt": "2026-12-26T11:39:00.196Z",
+  "browser": "Chromium 159 headless-shell / Playwright",
+  "server": "http://127.0.0.1:8000/",
+  "scenarios": {
+    "main": {
+      "title": "宇宙无敌超级霹雳咒术回战",
+      "onlineUiAbsent": {
+        "friendRoomButton": true,
+        "friendRoom": true,
+        "titleActivityButton": true,
+        "checkinPanel": true,
+        "updateNotice": true,
+        "titleUpdateButton": true,
+        "emoteShopTab": true,
+        "emoteShopPane": true,
+        "emoteChargeButton": true
+      },
+      "titleButtons": [
+        "◆ 决战档案",
+        "训练场",
+        "开始游戏",
+        "死灭洄游",
+        "游戏设置",
+        "表情",
+        "交流群\n1131650353\n复制"
+      ],
+      "cspMeta": true,
+      "externalLinks": 0,
+      "emoteUI": {
+        "open": true,
+        "count": "已携带 8/8 · 已拥有 52/52",
+        "items": 52,
+        "locked": 0,
+        "tabs": [
+          "携带配置"
+        ]
+      },
+      "archiveAchievementTitles": {
+        "count": 8,
+        "locked": 0,
+        "disabled": 0
+      },
+      "archiveSpecialTitles": {
+        "count": 1,
+        "locked": 0,
+        "disabled": 0,
+        "text": [
+          "专属称号 · 唯我独尊 | 已获得 | 离线版默认解锁 | 装备"
+        ]
+      },
+      "settingsOpen": true,
+      "unlock": {
+        "playableCount": 18,
+        "lockedCharacters": [],
+        "skinRows": {
+          "gojo": [
+            {
+              "id": "summer",
+              "visible": true,
+              "unlocked": true
+            },
+            {
+              "id": "gojoCat",
+              "visible": true,
+              "unlocked": true
+            },
+            {
+              "id": "youth",
+              "visible": true,
+              "unlocked": true
+            }
+          ],
+          "miwa": [
+            {
+              "id": "summer",
+              "visible": true,
+              "unlocked": true
+            },
+            {
+              "id": "yukata",
+              "visible": true,
+              "unlocked": true
+            }
+          ],
+          "todo": [
+            {
+              "id": "maoniang",
+              "visible": true,
+              "unlocked": true
+            }
+          ],
+          "yuki": [
+            {
+              "id": "maoniang",
+              "visible": true,
+              "unlocked": true
+            }
+          ],
+          "naoya": [
+            {
+              "id": "naoko",
+              "visible": true,
+              "unlocked": true
+            }
+          ]
+        },
+        "skinTotal": 8,
+        "lockedSkins": [],
+        "emoteTotal": 52,
+        "emotesOwned": 52,
+        "titleMask": 255,
+        "abyssReleased": true,
+        "youthAvailable": true,
+        "hasMonthlyCharge": true,
+        "hasFullAccess": true,
+        "characterButtons": 18,
+        "lockedCharacterButtons": 0,
+        "characterCards": 18,
+        "lockedCharacterCards": 0,
+        "diffButtons": [
+          {
+            "d": "megumi",
+            "disabled": false,
+            "hidden": false
+          },
+          {
+            "d": "miwa",
+            "disabled": false,
+            "hidden": false
+          },
+          {
+            "d": "uraume",
+            "disabled": false,
+            "hidden": false
+          },
+          {
+            "d": "yorozu",
+            "disabled": false,
+            "hidden": false
+          },
+          {
+            "d": "abyss",
+            "disabled": false,
+            "hidden": false
+          }
+        ]
+      },
+      "gojoSkinOptions": [
+        {
+          "skin": "",
+          "locked": false,
+          "disabled": false
+        },
+        {
+          "skin": "summer",
+          "locked": false,
+          "disabled": false
+        },
+        {
+          "skin": "gojoCat",
+          "locked": false,
+          "disabled": false
+        },
+        {
+          "skin": "youth",
+          "locked": false,
+          "disabled": false
+        }
+      ],
+      "selectedAfterClick": "ryomen",
+      "battle": {
+        "state": "play",
+        "mode": "story",
+        "startDisplay": "none",
+        "runtimeError": ""
+      },
+      "network": {
+        "externalRequests": [],
+        "local404": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    "brawl": {
+      "setup": "flex",
+      "startEnabled": true,
+      "lockedChars": 0,
+      "text": "死 灭 洄 游 · 战 斗 编 成 | CULLING GAME / FORMATION_SYS | READY | UNIT LIST | 18 | 五条悟 | 虎杖悠仁 | 日车宽见 | 鹿紫云一 | 禅院直哉 | 伏黑甚尔 | 秤金次 | 里梅 | 乙骨忧太 | 三轮霞 | 东堂葵 | 漏瑚 | 两面",
+      "localTwoPlayer": {
+        "p2": true,
+        "startText": "1P 就 绪\nNEXT"
+      },
+      "network": {
+        "externalRequests": [],
+        "local404": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    "training": {
+      "state": "play",
+      "mode": "train",
+      "runtimeError": "",
+      "network": {
+        "externalRequests": [],
+        "local404": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    "huaiyu": {
+      "loaded": true,
+      "text": "× | 命 运 轮 盘 | 不 可 重 摇 · 一 次 定 局 | 悟 | 杰 | 锁 定 | 甚 | 锁 定 | 转 | 按中间「转」开始 | 继 续",
+      "network": {
+        "externalRequests": [],
+        "local404": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    },
+    "fileProtocol": {
+      "title": "宇宙无敌超级霹雳咒术回战",
+      "menuReady": true,
+      "network": {
+        "externalRequests": [],
+        "pageErrors": [],
+        "consoleErrors": []
+      }
+    }
+  },
+  "summary": {
+    "externalRequests": 0,
+    "local404": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "onlineUiAbsent": true,
+    "cspMeta": true,
+    "externalLinks": 0,
+    "charactersUnlocked": "18/18",
+    "skinsUnlocked": "8/8",
+    "emotesUnlocked": "52/52",
+    "titlesUnlocked": "9/9",
+    "battleStarted": true,
+    "trainingStarted": true,
+    "huaiyuLoaded": true
+  }
+}
